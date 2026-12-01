@@ -1,5 +1,7 @@
 // types.ts – interfaces til alle dokumenter i Firestore
 // Alle interfaces har et "id" i seed-filerne. Det bliver dokument-ID'et og gemmes IKKE som felt i dokumentet.
+import type { Timestamp } from 'firebase/firestore';
+import type { GameAnswer } from '@/types/gameTypes';
 
 export type Role = 'teacher' | 'student'; // de to roller i appen
 export type Category = 'hair' | 'clothing' | 'items'; // faner i garderoben der hentes fra databasen (krop ligger i koden)
@@ -46,6 +48,15 @@ export interface Kosmo {
     skinColor: string; // valgt hudfarve som nøgle fra koden (fx "mint"). Fjern feltet, hvis det gemmes et andet sted
     equippedClothing: Record<string, string>; // slot (= category) -> kosmoCustomization-ID
     unlockedClothingIds: string[]; // alt kosmo har låst op
+}
+
+// One played round of a game. Its own collection, so saving a round is a single new document
+export interface GameResult {
+    id: string; // document ID
+    userId: string; // the student's username (users document ID)
+    gameId: string; // dummy for now, will point to a games collection later
+    playedAt: Timestamp; // when the round was played
+    answers: GameAnswer[];
 }
 
 export interface User {
