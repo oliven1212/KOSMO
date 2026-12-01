@@ -56,7 +56,6 @@ const { cards: achievementCards, unlockedCount, total } = useAchievements();
                 <AchievementCard
                     v-for="card in achievementCards"
                     :key="card.id"
-                    :unlocked="true"
                     v-bind="card.props" />
             </ListContainer>
         </MenuModal>
