@@ -64,7 +64,7 @@ onMounted(async (): Promise<void> => {
                 <RouterLink
                     v-for="classroom in classroomStore.activeClassrooms"
                     :key="classroom.id"
-                    :to="{ name: 'teacher-menu', params: { classroomId: classroom.id } }"
+                    :to="{ name: 'teacher-menu', params: { classId: classroom.id } }"
                     class="flex flex--align-center flex--gap-2 p--2 ps--4 classroomCard exists"
                 >
                     <!-- Viser klassens navn og skolens navn -->
