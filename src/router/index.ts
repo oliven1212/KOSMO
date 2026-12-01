@@ -48,12 +48,12 @@ const router = createRouter({
                     component: () => import('@/views/teacher/HomeView.vue'),
                 },
                 {
-                    path: 'menu',
+                    path: 'menu/:classId',
                     name: 'teacher-menu',
                     component: () => import('@/views/teacher/MenuView.vue'),
                 },
                 {
-                    path: 'class-data',
+                    path: 'class-data/:classId',
                     name: 'teacher-class-data',
                     component: () => import('@/views/teacher/ClassDataView.vue'),
                 },
@@ -61,6 +61,21 @@ const router = createRouter({
                     path: 'student-data',
                     name: 'teacher-student-data',
                     component: () => import('@/views/teacher/StudentDataView.vue'),
+                },
+                {
+                    path: 'games',
+                    children: [
+                        {
+                            path: 'editCountryView/:classId',
+                            name: 'teacher-games-editCountryView',
+                            component: () => import('@/views/teacher/games/EditCountryView.vue'),
+                        },
+                        {
+                            path: 'editTemperatureView/:classId',
+                            name: 'teacher-games-editTemperatureView',
+                            component: () => import('@/views/teacher/games/EditTemperatureView.vue'),
+                        }
+                    ]
                 },
             ],
         },
