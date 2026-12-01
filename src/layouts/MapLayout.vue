@@ -44,5 +44,11 @@ const loginStore = useLoginStore();
         > * {
             pointer-events: auto;  // men ProfileInfo, header osv. kan stadig klikkes
         }
+
+        // Slot content does not count toward the row height, so ProfileInfo decides it.
+        // The element then stretches to that height (grid default) and scrolls inside
+        > :slotted(*) {
+            contain: size;
+        }
     }
 </style>

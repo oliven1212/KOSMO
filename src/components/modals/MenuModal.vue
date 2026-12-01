@@ -20,36 +20,34 @@ defineProps<{
                 <CloseButton class="menuModal__close" />
             </div>
 
-            <slot /> <!-- ListContainer osv. -->
-
-            <!-- Knapper nederst, fx Fortryd og Gem -->
-            <div v-if="$slots.actions" class="menuModal__actions">
-                <slot name="actions" />
+            <!-- So the scrollbar stays inside the rounded box -->
+            <div class="menuModal__scroll pe--2 pb--2">
+                <slot /> <!-- ListContainer osv. -->
             </div>
         </div>
     </div>
 </template>
 
 <style lang="scss" scoped>
-@use '@/assets/scss/abstracts/sizes' as s;
 
 .menuModal {
     box-sizing: border-box;
-    height: 100%; // samme højde som ProfileInfo
-    contain: size;   // indholdet må ikke gøre modalen højere, ellers skifter Garderobe og Præstationer størrelse. Den scroller indeni
-    margin-right: 12vw;
-
-    @media (max-width: s.$breakpointCompact) {
-        margin-right: 16px;   // på tablet er der ikke plads at spilde
-        min-height: 70vh;     // på tablet er ProfileInfo lav, så modalen får selv mere plads
-    }
 
     &__content {
+        flex: 1;
+        min-height: 0; // lets the box shrink so the inner scroll area can scroll
+        display: flex;
+        flex-direction: column;
+        gap: 24px; // luft mellem toprækken og listen
+    }
+
+    &__scroll {
         flex: 1;
         overflow: auto; // scroller, hvis der er mange stykker tøj
         display: flex;
         flex-direction: column;
-        gap: 24px; // luft mellem toprækken og listen
+        gap: 24px;
+        scrollbar-width: thin;
     }
 
     &__top {
@@ -69,23 +67,6 @@ defineProps<{
         grid-column: 3;
         width: 44px;
         height: 44px;
-    }
-
-    &__actions {
-        margin-top: auto; // skubber knapperne helt ned
-        position: relative; // så indhold kan placeres i forhold til rækken, fx køb-boksen i midten
-        display: flex;
-        flex-wrap: wrap;   // så køb-boksen kan få sin egen række på små skærme
-        justify-content: flex-end;
-        align-items: center;
-        gap: 16px;
-
-        // :slotted, fordi knapperne kommer udefra (fra viewet) gennem slottet
-        :slotted(.button--round) {
-            width: 56px;
-            height: 56px;
-            padding: 10px;  // mindre end standard 16px, så ikonet bliver større
-        }
     }
 }
 </style>
