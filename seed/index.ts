@@ -6,6 +6,7 @@ import type { ServiceAccount } from "firebase-admin/app"; // start Admin SDK
 import { getFirestore } from "firebase-admin/firestore"; // Firestore
 import { seedPersonalData } from "./personalData"; // resets Auth and builds personalData
 import { seedUsers } from "./users"; // builds the users
+import { seedGameResults } from "./gameResults"; // dummy rounds from games
 import { schools } from "./data/schools"; // skoler
 import { classrooms } from "./data/classrooms"; // klasser
 import { achievements } from "./data/achievements"; // achievements
@@ -47,6 +48,7 @@ const main = async (): Promise<void> => {
   await writeCollection("classrooms", classrooms); // klasser
   await writeCollection("personalData", await seedPersonalData()); // Auth + lærere og elever (document ID = Auth uid)
   await writeCollection("users", seedUsers()); // users (document ID = username)
+  await writeCollection("gameResults", seedGameResults()); // one document per played round
 };
 
 main().then(() => process.exit(0)).catch((e) => { // kør og afslut
