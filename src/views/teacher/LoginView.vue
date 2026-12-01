@@ -3,8 +3,13 @@ import { useTemplateRef } from 'vue';
 import { LoginModal } from '@/components';
 import ContainerModal from '@/components/modals/ContainerModal.vue';
 import CharacterDisplay from '@/components/CharacterDisplay.vue';
+import { useLoginStore } from '@/stores/login';
 
+const loginStore = useLoginStore();
 const loginModal = useTemplateRef<InstanceType<typeof LoginModal>>('loginModal');
+
+// Visiting the login page logs out and wipes the cached user
+void loginStore.signOut();
 </script>
 
 <template>
