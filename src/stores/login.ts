@@ -13,8 +13,25 @@ export const useLoginStore = defineStore('login', () => {
 
     const router = useRouter();
 
+    // Reads the cached user from localStorage, so the user survives a page reload
+    function cachedUser(): User | null {
+        const cached = localStorage.getItem('currentUser');
+
+        if (!cached) {
+            return null;
+        }
+
+        try {
+            return JSON.parse(cached) as User;
+        } catch {
+            localStorage.removeItem('currentUser');
+
+            return null;
+        }
+    }
+
     const loggedIn = ref<boolean>(Boolean(localStorage.getItem('loggedIn')));
-    const currentUser = ref<User | null>(null);
+    const currentUser = ref<User | null>(cachedUser());
     const loginError = ref<string | null>(null);
 
     // Turns a Firebase error into a Danish message the user can understand
@@ -47,6 +64,7 @@ export const useLoginStore = defineStore('login', () => {
             }
 
             currentUser.value = { id: snapshot.id, ...snapshot.data() as Omit<User, 'id'> };
+            localStorage.setItem('currentUser', JSON.stringify(currentUser.value));
         } catch (error) {
             loginError.value = errorMessage(error);
 
@@ -58,9 +76,10 @@ export const useLoginStore = defineStore('login', () => {
         await router.push(redirectTo);
     }
 
-    // Logs out of Firebase and forgets the current user
+    // Logs out of Firebase and forgets the current user, including the cached one
     async function signOut(): Promise<void> {
         localStorage.removeItem('loggedIn');
+        localStorage.removeItem('currentUser');
         loggedIn.value = false;
         currentUser.value = null;
         await firebaseSignOut(auth);
