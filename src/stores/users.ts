@@ -6,7 +6,7 @@ import type { User } from '@/types/databaseTypes';
 
 export const useUserStore = defineStore('users', () => {
 
-    const currentStudent = ref<User>;
+    const currentlyViewing = ref<User>;
     
     // Henter brugere ud fra et felt, fx alle med en bestemt rolle
     async function fetchUsersWhere(field: string, value: string) {

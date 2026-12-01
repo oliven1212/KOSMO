@@ -3,6 +3,7 @@ import { ref, computed } from 'vue';
 import { db } from '@/config/firebase';
 import { collection, getDocs, query, where, documentId } from 'firebase/firestore';
 import { useSchoolStore } from '@/stores/schools';
+import { updateDocument } from '@/utils/firestore';
 import type { Classroom } from '@/types/databaseTypes';
 
 export interface ClassroomWithSchool extends Classroom {
@@ -39,7 +40,7 @@ export const useClassroomStore = defineStore('classrooms', () => {
     );
 
 
-    // Henter brugere ud fra et felt, fx alle med en bestemt rolle
+    // Henter classrooms ud fra en liste af id'er og tilføjer skolenavne
     async function fetchClassrooms(ids: string[]): Promise<void> {
 
         // Hvis der ingen id'er er, tømmes listen (in-query må ikke være tom)
@@ -85,6 +86,17 @@ export const useClassroomStore = defineStore('classrooms', () => {
         }
     }
 
+    // Ændrer isActive på en classroom, både i databasen og i state, returnerer ingenting
+    async function setClassroomActive(classroomId: string, isActive: boolean): Promise<void> {
+        // Skriver ændringen til Firestore via util-funktionen
+        await updateDocument('classrooms', classroomId, { isActive });
+        // Finder classroom i den lokale liste
+        const classroom = classrooms.value.find((c) => c.id === classroomId);
 
-    return { classrooms, isLoading, classroomsWithSchool , activeClassrooms, inactiveClassrooms, fetchClassrooms };
+        // Opdaterer den lokale kopi, så templaten opdaterer med det samme
+        if (classroom) { classroom.isActive = isActive; }
+    }
+
+
+    return { classrooms, isLoading, classroomsWithSchool , activeClassrooms, inactiveClassrooms, fetchClassrooms, setClassroomActive };
 });

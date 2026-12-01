@@ -48,7 +48,7 @@ const router = createRouter({
                     component: () => import('@/views/teacher/HomeView.vue'),
                 },
                 {
-                    path: 'menu',
+                    path: 'menu/:classroomId',
                     name: 'teacher-menu',
                     component: () => import('@/views/teacher/MenuView.vue'),
                 },
