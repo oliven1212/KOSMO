@@ -17,7 +17,6 @@
 .header {
 
     width: 100%;
-    max-width: 1275px;
     height: $topBarHeight; // samme højde som XP-baren
     box-sizing: border-box;
 
