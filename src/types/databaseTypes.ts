@@ -50,11 +50,26 @@ export interface Kosmo {
     unlockedClothingIds: string[]; // alt kosmo har låst op
 }
 
+// A game and its default settings. The document ID describes the game
+export interface Game {
+    id: string; // document ID, e.g. "findCountry"
+    fileName: string; // the game's view file in the code, with file type
+    settings: Record<string, unknown>; // default settings, different from game to game
+}
+
+// A classroom's settings for one game
+export interface GameSettings {
+    id: string; // document ID = `${classroomId}_${gameId}`
+    classroomId: string; // reference to classrooms
+    gameId: string; // reference to games
+    settings: Record<string, unknown>; // same fields as the game's default settings
+}
+
 // One played round of a game. Its own collection, so saving a round is a single new document
 export interface GameResult {
     id: string; // document ID
     userId: string; // the student's username (users document ID)
-    gameId: string; // dummy for now, will point to a games collection later
+    gameId: string; // reference to games, e.g. "findCountry"
     playedAt: Timestamp; // when the round was played
     answers: GameAnswer[];
 }
