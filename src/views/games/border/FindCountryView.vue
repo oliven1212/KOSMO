@@ -257,7 +257,10 @@ onMounted(() => {
                 <!-- Asks "are you sure?" before going back to the map -->
                 <ExitButton class="game__exit" />
                 <!-- The premade header; the text goes in its slot -->
-                <HeaderElement class="game__header">{{ headerText }}</HeaderElement>
+                <HeaderElement class="game__header"
+                :title="headerText"
+                :tts="true"
+                ></HeaderElement>
                 <!-- Small button that reopens the instructions -->
                 <button type="button" class="game__help" aria-label="Vis opgaven" @click="showDescription = true">
                     ?

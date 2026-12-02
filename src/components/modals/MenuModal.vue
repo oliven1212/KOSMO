@@ -4,12 +4,17 @@ import CloseButton from '@/components/buttons/CloseButton.vue';
 
 defineProps<{
     title: string;
+    tts?: boolean;
 }>();
 </script>
 
 <template>
     <div class="p--2 flex flex--column flex--gap-2 menuModal">
-        <HeaderElement>{{ title }}</HeaderElement>
+        <HeaderElement
+        :title="title"
+        :tts="tts"
+        >
+        </HeaderElement>
 
         <div class="p--3 modal menuModal__content">
             <!-- Toprække: faner i midten, luk-knap til højre. Ligger over indholdet, ikke ovenpå det -->

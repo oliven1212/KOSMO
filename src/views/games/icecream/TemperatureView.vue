@@ -143,7 +143,11 @@ function finish(): void {
             <div class="grid grid--align-items-center grid--gap-3 grid--col-span-2 topRow">
                 <!-- Asks "are you sure?" before going back to the map -->
                 <ExitButton class="topRow__exit" />
-                <HeaderElement>Placer disse tre faser af vand på termometeret ved den temperatur de hører til</HeaderElement>
+                <HeaderElement
+                :title="'Placer disse tre faser af vand på termometeret ved den temperatur de hører til'"
+                :tts="true"
+                >
+                </HeaderElement>
                 <!-- Small button that reopens the task description; button + modal give the frame and colours -->
                 <button type="button" class="button modal topRow__help" aria-label="Vis opgaven" @click="showDescription = true">
                     ?

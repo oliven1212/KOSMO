@@ -21,7 +21,7 @@ const { cards: achievementCards, unlockedCount, total } = useAchievements();
 
 <template>
     <MapLayout>
-        <MenuModal v-if="route.name === 'wardrobe'" class="homepage__modal" title="Garderobe">
+        <MenuModal v-if="route.name === 'wardrobe'" class="homepage__modal" title="Garderobe" :tts="true">
             <template #tabs>
                 <TabBar :tabs="tabs" v-model="activeTab" />
             </template>
@@ -49,7 +49,7 @@ const { cards: achievementCards, unlockedCount, total } = useAchievements();
             </div>
         </MenuModal>
 
-        <MenuModal v-if="route.name === 'achievement'" class="homepage__modal" title="Præstationer">
+        <MenuModal v-if="route.name === 'achievement'" class="homepage__modal" title="Præstationer" :tts="true">
             <p class="achievements__count">Du har {{ unlockedCount }} af {{ total }}.</p>
 
             <ListContainer :columns="2" :min-item-width="260">
