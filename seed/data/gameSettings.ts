@@ -30,6 +30,7 @@ export const gameSettingVariants: Record<string, GameSettings['settings'][]> = {
     temperature: [
         // The water phases, in another order
         {
+            totalTurns: 1, // one per entry in rounds
             rounds: [
                 {
                     items: [
@@ -42,6 +43,7 @@ export const gameSettingVariants: Record<string, GameSettings['settings'][]> = {
         },
         // Weather and fire
         {
+            totalTurns: 1, // one per entry in rounds
             rounds: [
                 {
                     items: [
@@ -54,6 +56,7 @@ export const gameSettingVariants: Record<string, GameSettings['settings'][]> = {
         },
         // Two rounds
         {
+            totalTurns: 2, // one per entry in rounds
             rounds: [
                 {
                     items: [

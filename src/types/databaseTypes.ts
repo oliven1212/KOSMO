@@ -54,6 +54,9 @@ export interface Kosmo {
 export interface Game {
     id: string; // document ID, e.g. "findCountry"
     fileName: string; // the game's view file in the code, with file type
+    routeName: string; // the route the game opens on, e.g. "graense-minigame"
+    title: string; // the game's name, shown in the StageSelectModal
+    description: string; // a short text about the game, shown in the StageSelectModal
     settings: Record<string, unknown>; // default settings, different from game to game
 }
 

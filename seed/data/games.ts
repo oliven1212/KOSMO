@@ -7,6 +7,9 @@ export const games: Game[] = [
     {
         id: 'findCountry',
         fileName: 'FindCountryView.vue',
+        routeName: 'graense-minigame',
+        title: 'Find det rigtige land',
+        description: 'Se hvilket land du skal finde, og klik på det på kortet. Efter hvert svar får du en fakta om landet.',
         settings: {
             totalTurns: 10,
             regionIds: ['europe', 'asia', 'africa', 'south-america'],
@@ -17,7 +20,11 @@ export const games: Game[] = [
     {
         id: 'temperature',
         fileName: 'TemperatureView.vue',
+        routeName: 'is',
+        title: 'Vandets tre faser',
+        description: 'Flyt is, vand og damp hen på termometeret, der hvor du tror, de hører til.',
         settings: {
+            totalTurns: 1, // one per entry in rounds
             rounds: [
                 {
                     items: [
