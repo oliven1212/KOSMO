@@ -11,6 +11,7 @@ import { schools } from "./data/schools"; // skoler
 import { classrooms } from "./data/classrooms"; // klasser
 import { achievements } from "./data/achievements"; // achievements
 import { kosmoCustomization } from "./data/kosmoCustomization"; // kosmo-katalog
+import { games } from "./data/games"; // games and their default settings
 import { findErrors } from "./validate"; // tjek af referencer
 
 const keyPath = process.env.SERVICE_ACCOUNT_PATH ?? "./serviceAccountKey.json"; // sti til nøglen
@@ -44,6 +45,7 @@ const main = async (): Promise<void> => {
   validate(); // tjek referencer før noget skrives
   await writeCollection("kosmoCustomization", kosmoCustomization); // kosmo-katalog
   await writeCollection("achievements", achievements); // achievements
+  await writeCollection("games", games); // games (document ID = the game's id)
   await writeCollection("schools", schools); // skoler
   await writeCollection("classrooms", classrooms); // klasser
   await writeCollection("personalData", await seedPersonalData()); // Auth + lærere og elever (document ID = Auth uid)
