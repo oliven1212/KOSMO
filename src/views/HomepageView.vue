@@ -1,9 +1,11 @@
 <script setup lang="ts">
 import { AchievementCard, BodyPanel, BuyBox, ListContainer, TabBar } from '@/components';
-import { AcceptButton, TryAgainButton } from '@/components/buttons';
+import { AcceptButton, NextButton, TryAgainButton } from '@/components/buttons';
+import { ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
 import { useWardrobe } from '@/composables/useWardrobe';
 import { useAchievements } from '@/composables/useAchievements';
+import { usePagination } from '@/composables/usePagination';
 
 import MapLayout from '@/layouts/MapLayout.vue';
 import MenuModal from '@/components/modals/MenuModal.vue';
@@ -14,6 +16,15 @@ const {
     activeTab, tabs, cards, unOwnedPrice, canSave, canAfford,
     select, saveAndClose, cancelTryOn, buyTryOn,
 } = useWardrobe();
+
+// Tøjet vises på sider i stedet for at scrolle. clothesArea er det felt, kortene skal passe ind i
+const clothesArea = ref<HTMLElement | null>(null);
+const { page, pageCount, pageItems, hasPrev, hasNext, prev, next } = usePagination(cards, clothesArea);
+
+// Ny fane = start på første side
+watch(activeTab, () => {
+    page.value = 0;
+});
 
 // Begge composables har 'cards', så præstationernes hedder achievementCards her
 const { cards: achievementCards, unlockedCount, total } = useAchievements();
@@ -26,26 +37,52 @@ const { cards: achievementCards, unlockedCount, total } = useAchievements();
                 <TabBar :tabs="tabs" v-model="activeTab" />
             </template>
 
-            <BodyPanel v-if="activeTab === 'body'" />
+            <!-- Fylder hele modalen, så knapperne altid står samme sted nederst, og intet scroller -->
+            <div class="wardrobe">
+                <BodyPanel v-if="activeTab === 'body'" />
 
-            <ListContainer v-else :columns="4">
-                <ClothingCard
-                    v-for="card in cards"
-                    :key="card.item.id"
-                    v-bind="card.props"
-                    @select="select(card.item)"
-                ></ClothingCard>
-            </ListContainer>
+                <!-- Tøj: pil | én side kort | pil -->
+                <div v-else class="wardrobe__clothes">
+                    <NextButton
+                        class="wardrobe__arrow wardrobe__arrow--prev"
+                        :class="{ 'wardrobe__arrow--hidden': pageCount < 2 }"
+                        aria-label="Forrige side"
+                        :disabled="!hasPrev"
+                        @click="prev" />
 
-            <!-- Knapper nederst: Fortryd og Gem -->
-            <div class="wardrobe__actions">
-                <BuyBox
-                    v-if="unOwnedPrice > 0"
-                    class="wardrobe__buyBox"
-                    :disabled="!canAfford"
-                    @buy="buyTryOn" />
-                <TryAgainButton aria-label="Fortryd" @click="cancelTryOn" />
-                <AcceptButton :disabled="!canSave" @click="saveAndClose" />
+                    <!-- Her måler usePagination, hvor mange kort der er plads til -->
+                    <div ref="clothesArea" class="wardrobe__page">
+                        <ListContainer :columns="4">
+                            <ClothingCard
+                                v-for="card in pageItems"
+                                :key="card.item.id"
+                                v-bind="card.props"
+                                @select="select(card.item)"
+                            ></ClothingCard>
+                        </ListContainer>
+                    </div>
+
+                    <NextButton
+                        class="wardrobe__arrow"
+                        :class="{ 'wardrobe__arrow--hidden': pageCount < 2 }"
+                        aria-label="Næste side"
+                        :disabled="!hasNext"
+                        @click="next" />
+                </div>
+
+                <!-- Knapper nederst: sidetal, køb, Fortryd og Gem -->
+                <div class="wardrobe__actions">
+                    <span v-if="activeTab !== 'body' && pageCount > 1" class="wardrobe__pageText">
+                        Side {{ page + 1 }} af {{ pageCount }}
+                    </span>
+                    <BuyBox
+                        v-if="unOwnedPrice > 0"
+                        class="wardrobe__buyBox"
+                        :disabled="!canAfford"
+                        @buy="buyTryOn" />
+                    <TryAgainButton aria-label="Fortryd" @click="cancelTryOn" />
+                    <AcceptButton :disabled="!canSave" @click="saveAndClose" />
+                </div>
             </div>
         </MenuModal>
 
@@ -71,7 +108,62 @@ const { cards: achievementCards, unlockedCount, total } = useAchievements();
 
     @media (max-width: s.$breakpointCompact) {
         margin-right: 16px;   // på tablet er der ikke plads at spilde
+        min-height: 70vh;     // på tablet er ProfileInfo lav, så modalen får selv plads nok til Krop og en side tøj uden scroll
     }
+}
+
+// Fylder hele modalens indhold: kortene i midten, knapperne fast nederst
+.wardrobe {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+// Pil | side med kort | pil
+.wardrobe__clothes {
+    flex: 1;
+    min-height: 0;   // må blive mindre end kortene, så de deles op i sider i stedet for at scrolle
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 12px;
+}
+
+// Feltet usePagination måler. overflow: hidden, så der aldrig kommer scroll
+.wardrobe__page {
+    align-self: stretch;
+    min-height: 0;
+    overflow: hidden;
+}
+
+.wardrobe__arrow {
+    width: 56px;
+    height: 56px;
+    padding: 10px;
+
+    // Er der kun én side, er pilene usynlige, men fylder stadig, så kortene ikke hopper
+    &--hidden {
+        visibility: hidden;
+    }
+
+    // Pilen er bredere end høj, så den skal passe i bredden, ellers bliver den skåret af i den runde knap
+    :deep(svg) {
+        width: 100%;
+        height: auto;
+    }
+
+    // Samme pil som Næste, bare vendt
+    &--prev :deep(svg) {
+        transform: scaleX(-1);
+    }
+}
+
+.wardrobe__pageText {
+    margin-right: auto;   // står helt til venstre, knapperne til højre
+    font-weight: 700;
+    color: c.$secondary;
 }
 
 .wardrobe__actions {
