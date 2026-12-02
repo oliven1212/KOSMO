@@ -3,6 +3,11 @@
 import Graense from '@/components/icons/Graense.vue';
 import Icecream from '@/components/icons/Icecream.vue';
 import TaskButton from '@/components/buttons/TaskButton.vue';
+
+defineEmits<{
+    /** A task button was pressed, passed up to MapLayout which shows the StageSelectModal */
+    select: [gameId: string];
+}>();
 </script>
 
 <template>
@@ -197,8 +202,8 @@ import TaskButton from '@/components/buttons/TaskButton.vue';
     <Icecream x="1090" y="154" width="117" height="189" />
 
     <!-- Task-knapper til sidst, så de tegnes ovenpå tegningerne -->
-    <TaskButton to="/graense-minigame" label="Grænse minigame" :x="167" :y="968" />
-    <TaskButton to="/is" label="Is-opgave" :x="1131" :y="215" />
+    <TaskButton gameId="findCountry" label="Grænse minigame" :x="167" :y="968" @select="$emit('select', $event)" />
+    <TaskButton gameId="temperature" label="Is-opgave" :x="1131" :y="215" @select="$emit('select', $event)" />
 </svg>
 </template>
 
