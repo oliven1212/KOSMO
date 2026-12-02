@@ -61,7 +61,7 @@ export interface Game {
 export interface GameResult {
     id: string; // document ID
     userId: string; // the student's username (users document ID)
-    gameId: string; // dummy for now, will point to a games collection later
+    gameId: string; // reference to games, e.g. "findCountry"
     playedAt: Timestamp; // when the round was played
     answers: GameAnswer[];
 }

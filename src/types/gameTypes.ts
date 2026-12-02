@@ -2,6 +2,6 @@
 
 // One question: what was correct and what the student answered
 export interface GameAnswer {
-    correctAnswer: string | number; // e.g. "Danmark" or 18 (temperature)
+    correctAnswer: string | number; // e.g. "DNK" (country code) or -10 (temperature)
     givenAnswer: string | number;
 }
