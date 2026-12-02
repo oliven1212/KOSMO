@@ -57,6 +57,14 @@ export interface Game {
     settings: Record<string, unknown>; // default settings, different from game to game
 }
 
+// A classroom's settings for one game
+export interface GameSettings {
+    id: string; // document ID = `${classroomId}_${gameId}`
+    classroomId: string; // reference to classrooms
+    gameId: string; // reference to games
+    settings: Record<string, unknown>; // same fields as the game's default settings
+}
+
 // One played round of a game. Its own collection, so saving a round is a single new document
 export interface GameResult {
     id: string; // document ID
