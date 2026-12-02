@@ -46,8 +46,9 @@ const loginStore = useLoginStore();
         }
 
         // Slot content does not count toward the row height, so ProfileInfo decides it.
-        // The element then stretches to that height (grid default) and scrolls inside
-        > :slotted(*) {
+        // The element then stretches to that height (grid default) and scrolls inside.
+        // Dialogs (e.g. LoginModal) are left out: they open on top of everything and need their full height
+        > :slotted(:not(dialog)) {
             contain: size;
         }
     }
