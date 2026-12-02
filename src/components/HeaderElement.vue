@@ -18,12 +18,12 @@ const spokenText = computed((): string => props.ttsText ?? props.title ?? '');
 
 <template>
     <header class="header">
-        <!-- Knappen vises kun hvis tts er slået til OG der er noget at læse op -->
-        <TtsButton v-if="tts" :text="spokenText" class="tts-button" />
         <h2 class="header__title">
             <!-- Slot som fallback: bruges title ikke, vises slot-indholdet i stedet -->
             {{ title }}
         </h2>
+        <!-- Til højre for teksten. Vises kun hvis tts er slået til OG der er noget at læse op -->
+        <TtsButton v-if="tts" :text="spokenText" class="tts-button" />
     </header>
 </template>
 
@@ -42,7 +42,7 @@ const spokenText = computed((): string => props.ttsText ?? props.title ?? '');
 
     display: flex;
     align-items: center;
-    gap: 12px; // afstand mellem knap og titel (ellers klistrer de sammen)
+    gap: 12px; // afstand mellem titel og knap (ellers klistrer de sammen)
     padding: 0 24px;
 
     background-color: $modalBackground;
