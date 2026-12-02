@@ -58,6 +58,19 @@ const headerText = computed((): string => {
     return `Find: ${goal.name} (${turnNumber.value}/${totalTurns.value})`;
 });
 
+// The text that is read aloud: the same as the header, but without the turn counter
+const headerSpeech = computed((): string => {
+    // Read the country of this turn
+    const goal = target.value;
+
+    // Empty until the data has loaded, so the header hides the speech button
+    if (!goal) {
+        return '';
+    }
+    // Only the task itself, "1/5" would sound strange when read aloud
+    return `Find: ${goal.name}`;
+});
+
 // The text for the result modal: always about the CORRECT country, whatever the player clicked
 const resultFact = computed((): string => {
     // Read the country of this turn
@@ -260,6 +273,7 @@ onMounted(() => {
                 <HeaderElement class="game__header"
                 :title="headerText"
                 :tts="true"
+                :ttsText="headerSpeech"
                 ></HeaderElement>
                 <!-- Small button that reopens the instructions -->
                 <button type="button" class="game__help" aria-label="Vis opgaven" @click="showDescription = true">

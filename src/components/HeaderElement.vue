@@ -1,18 +1,25 @@
 <script setup lang="ts">
+import { computed } from 'vue';
 import { TtsButton } from '@/components/buttons'; // oplæsningsknap
 
-defineProps<{
+const props = defineProps<{
     /** Overskriften: vises på skærmen OG læses op, hvis tts er slået til */
     title: string;
     /** Slå oplæsningsknappen til (valgfri, så den kun vises de steder, hvor du vil have den) */
     tts?: boolean;
+        /** Kun nødvendig hvis du bruger slotten, eller hvis oplæsningen skal være en anden tekst end titlen */
+    ttsText?: string;
 }>();
+
+// Teksten der læses op: ttsText vinder, ellers bruges title
+const spokenText = computed((): string => props.ttsText ?? props.title ?? '');
+
 </script>
 
 <template>
     <header class="header">
         <!-- Knappen vises kun hvis tts er slået til OG der er noget at læse op -->
-        <TtsButton v-if="tts" :text="title" />
+        <TtsButton v-if="tts" :text="spokenText" class="tts-button" />
         <h2 class="header__title">
             <!-- Slot som fallback: bruges title ikke, vises slot-indholdet i stedet -->
             {{ title }}
@@ -49,5 +56,10 @@ defineProps<{
         font-size: 22px;
         color: $secondary;
     }
+}
+
+.tts-button {
+    height: 60%;
+    padding: 0.5%;
 }
 </style>
