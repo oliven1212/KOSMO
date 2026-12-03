@@ -143,7 +143,7 @@ export const users: Omit<User, 'id' | 'email' | 'classroomIds'>[] = [
       unlockedClothingIds: ["cust_clothing_blue_outfit", "cust_clothing_yellow_outfit"],
     },
   },
-  // Victor Olesen
+  // Victor Alexander Christoffer Olesen
   {
     personalId: "viol85648",
     role: "student",

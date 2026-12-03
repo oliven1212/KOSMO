@@ -3,7 +3,7 @@ import { defineStore } from 'pinia';
 import { doc, getDoc, collection, getDocs, query, where, documentId } from 'firebase/firestore';
 import { db } from '@/config/firebase';
 import { useSchoolStore } from '@/stores/schools';
-import type { Classroom } from '@/types/databaseTypes';
+import type { Classroom, PersonalData, User } from '@/types/databaseTypes';
 import { updateDocument } from '@/utils/firestore';
 
 export interface ClassroomWithSchool extends Classroom {
@@ -127,6 +127,31 @@ export const useClassroomStore = defineStore('classrooms', () => {
         if (classroom) { classroom.isActive = isActive; }
     }
 
+    // Gets the personalData of all students in a classroom, sorted by name.
+    // personalData has no role, so the classroom's teachers are found in users first and left out
+    async function fetchStudentsInClassroom(classroomId: string): Promise<PersonalData[]> {
+        const teachersSnapshot = await getDocs(query(collection(db, 'users'), where('role', '==', 'teacher')));
+        const teacherIds = teachersSnapshot.docs
+            .filter((d): boolean => {
+                return (d.data() as Omit<User, 'id'>).classroomIds.includes(classroomId);
+            })
+            .map((d): string => {
+                return d.id;
+            });
 
-    return { classrooms, isLoading, classroomsWithSchool , activeClassrooms, inactiveClassrooms, fetchClassrooms, setClassroomActive, getClassroom, getClassroomTitle };
+        const peopleSnapshot = await getDocs(query(collection(db, 'personalData'), where('classroomIds', 'array-contains', classroomId)));
+
+        return peopleSnapshot.docs
+            .map((d): PersonalData => {
+                return { id: d.id, ...d.data() } as PersonalData;
+            })
+            .filter((person: PersonalData): boolean => {
+                return !teacherIds.includes(person.username);
+            })
+            .sort((a: PersonalData, b: PersonalData): number => {
+                return a.name.localeCompare(b.name, 'da');
+            });
+    }
+
+    return { classrooms, isLoading, classroomsWithSchool , activeClassrooms, inactiveClassrooms, fetchClassrooms, setClassroomActive, getClassroom, getClassroomTitle, fetchStudentsInClassroom };
 });

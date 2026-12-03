@@ -19,6 +19,7 @@ onMounted(async (): Promise<void> => {
 <template>
     <TeacherLayout>
         <MenuModal :title="title"
+        :close-to="{ name: 'teacher-home' }"
         class="w--75"
         >
             <RouterLink 
