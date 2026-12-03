@@ -1,10 +1,7 @@
-// Import the Vue helpers and the types we use in the returned object
 import { computed, ref, type ComputedRef, type Ref } from 'vue';
-// Import the shared reward formula and payout
+import { useAchievementStore } from '@/stores/achievements';
 import { calculateReward, giveReward } from '@/data/rewards';
-// Import the phases every minigame shares
 import type { GamePhase } from '@/data/types/gamePhase';
-// Import the teacher's settings for the game
 import type { CountryGameSettings } from '@/data/countryGameSettings';
 
 // A country as the game sees it: just a code and a name (the region is no longer needed, the settings decide)
@@ -91,6 +88,9 @@ function pickTargets(playable: Country[], settings: CountryGameSettings): Countr
 
 // Create the state and rules for one country game (call it inside a component's setup, because it uses the stores)
 export function useCountryGame(): CountryGame {
+
+    const achievementStore = useAchievementStore();
+
     // Current phase of the game
     const phase = ref<GamePhase>('loading');
     // All countries the player can click in this round
@@ -190,9 +190,13 @@ export function useCountryGame(): CountryGame {
 
         // Store the result for the result modal
         lastAnswerCorrect.value = correct;
-        // Count correct answers for the final score
         if (correct) {
             correctCount.value += 1;
+            // Counts towards "5 in a row"
+            void achievementStore.addProgress('countryFinder');
+        } else {
+            // A wrong answer breaks the streak
+            void achievementStore.resetProgress('countryFinder');
         }
         // Right: only the clicked country turns green.
         // Wrong: the clicked country turns red, and the correct country turns green so the player can see it

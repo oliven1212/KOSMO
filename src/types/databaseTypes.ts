@@ -86,5 +86,6 @@ export interface User {
     coins?: number; // mønter (kun elever)
     xp?: number; // erfaringspoint (kun elever)
     unlockedAchievementIds?: string[]; // oplåste achievements (kun elever)
+    achievementProgress?: Record<string, number>; // achievementId -> count so far, for goals above 1 (students only)
     kosmo?: Kosmo; // indlejret map (kun elever har en kosmo, lærere har ingen)
 }

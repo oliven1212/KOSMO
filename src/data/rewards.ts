@@ -1,6 +1,7 @@
 // Import the stores that hold the player's coins and XP
 import { useWalletStore } from '@/stores/wallet';
 import { useXpStore } from '@/stores/xp';
+import { useAchievementStore } from '@/stores/achievements';
 
 // Coins for a perfect game; the real reward is scaled by the share of correct answers
 export const REWARD_MONEY = 100;
@@ -33,4 +34,5 @@ export function calculateReward(correct: number, total: number): Reward {
 export function giveReward(reward: Reward): void {
     useWalletStore().add(reward.coins);
     useXpStore().addXp(reward.xp);
+    void useAchievementStore().unlock('firstLanding');
 }
