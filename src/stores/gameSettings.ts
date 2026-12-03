@@ -4,6 +4,8 @@ import { doc, getDoc, setDoc } from 'firebase/firestore';
 import { db } from '@/config/firebase';
 import { useGameStore } from '@/stores/games';
 import type { GameSettings } from '@/types/databaseTypes';
+// NY: landespillets indstillinger og deres standardværdier
+import { DEFAULT_COUNTRY_SETTINGS, type CountryGameSettings } from '@/data/countryGameSettings';
 
 // A classroom's settings for each game. A classroom without its own settings uses the game's default settings
 export const useGameSettingsStore = defineStore('gameSettings', () => {
@@ -41,6 +43,15 @@ export const useGameSettingsStore = defineStore('gameSettings', () => {
         return game?.settings ?? null;
     }
 
+    // NY: Gets the country game's settings for a classroom, with defaults for anything that is missing
+    async function getCountryGameSettings(classroomId: string): Promise<CountryGameSettings> {
+        // Read the classroom's own settings, or the game's defaults from the games collection
+        const stored = await getSettings(classroomId, 'findCountry');
+
+        // Fill in missing fields, so a document without every field still gives a complete object
+        return { ...DEFAULT_COUNTRY_SETTINGS, ...(stored as Partial<CountryGameSettings> | null) };
+    }
+
     // Sets a classroom's settings for a game, both in the database and in state
     // setDoc creates the document if the classroom has no settings for the game yet
     async function setSettings(classroomId: string, gameId: string, settings: GameSettings['settings']): Promise<void> {
@@ -51,5 +62,11 @@ export const useGameSettingsStore = defineStore('gameSettings', () => {
         gameSettings.value[id] = { id, ...data };
     }
 
-    return { gameSettings, getSettings, setSettings };
+    // NY: Sets the country game's settings for a classroom
+    async function setCountryGameSettings(classroomId: string, settings: CountryGameSettings): Promise<void> {
+        // Spread laver et almindeligt objekt, så det kan sendes som Record<string, unknown> uanset om typen er "type" eller "interface"
+        await setSettings(classroomId, 'findCountry', { ...settings });
+    }
+
+    return { gameSettings, getSettings, getCountryGameSettings, setSettings, setCountryGameSettings };
 });

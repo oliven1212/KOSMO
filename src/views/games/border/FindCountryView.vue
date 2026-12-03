@@ -2,7 +2,7 @@
 // Import the Vue helpers we use
 import { computed, onMounted, ref, watch } from 'vue';
 // Import the Leaflet functions and the Path class (every country shape is a Path)
-import { control, map, geoJSON, Path } from 'leaflet';
+import { control, map, geoJSON, latLngBounds, Path } from 'leaflet';
 // Import the Leaflet map type under another name, because Map would clash with JavaScript's own Map
 import type { Map as LeafletMap } from 'leaflet';
 // Import the GeoJSON type for the loaded file
@@ -12,8 +12,12 @@ import 'leaflet/dist/leaflet.css';
 // Import the game rules and the highlight type
 import { useCountryGame, type Highlight } from '@/composables/useCountryGame';
 // Import the data helpers, the regions and the facts
-import { countryCode, countryName, findRegion } from '@/utils/countryData';
+import { countryCode, countryName, isInRegion, loadCountryFeatures } from '@/utils/countryData';
 import { regions } from '@/data/regions';
+import type { Region } from '@/data/regions';
+import { DEFAULT_COUNTRY_SETTINGS } from '@/data/countryGameSettings';
+import { useLoginStore } from '@/stores/login';
+import { useGameSettingsStore } from '@/stores/gameSettings';
 import { getCountryFact } from '@/data/countryFacts';
 import { countryGameDescription } from '@/data/tasksTexts';
 // Import the header and the four modals
@@ -26,10 +30,13 @@ import TaskConfirmationModal from '@/components/modals/TaskConfirmationModal.vue
 import TaskResultModal from '@/components/modals/TaskResultModal.vue';
 import QuizResultModal from '@/components/modals/QuizResultModal.vue';
 
+const loginStore = useLoginStore();
+const gameSettingsStore = useGameSettingsStore();
+
 // Take the state apart at the top level so the template can use it without .value
 const {
     phase, target, turnNumber, totalTurns, correctCount, lastAnswerCorrect,
-    highlights, coins, xp, startGame, selectCountry, cancelSelection, confirmSelection, nextTurn,
+    highlights, coins, xp, selectCountry, startGame, cancelSelection, confirmSelection, nextTurn,
 } = useCountryGame();
 
 // Whether the task description modal is open (it opens when the loading screen is done)
@@ -49,8 +56,10 @@ const showQuizResult = ref(false);
 let gameMap: LeafletMap | null = null;
 // One Leaflet layer per playable country, so we can recolour a country by its code
 const layers = new Map<string, Path>();
-// The region id of each playable country, so we can mute the ones outside the current region
-const layerRegions = new Map<string, string>();
+// Hvilke af de valgte regioner hvert land hører til (et land kan være i flere, fx Danmark i Europa og Skandinavien)
+const countryRegions = new Map<string, Region[]>();
+// Regionen kameraet står på lige nu (null før første runde)
+let currentRegion: Region | null = null;
 // Every highlight class a country can carry, so they can all be removed before a new one is added
 const highlightClasses: string[] = ['country--selected', 'country--correct', 'country--wrong'];
 
@@ -129,51 +138,69 @@ function applyHighlights(current: Record<string, Highlight>): void {
     });
 }
 
-// Show one region: point the camera at it and mute the countries outside it
-function showRegion(regionId: string): void {
-    // Find the region's settings (its camera box)
-    const region = regions.find((r) => r.id === regionId);
+// Erstat showRegions med disse tre funktioner
+// Hvor stort et område en region dækker (bruges til at vælge den mest specifikke region)
+function regionArea(region: Region): number {
+    // Lav bounds om til et objekt, så vi kan læse siderne
+    const box = latLngBounds(region.bounds);
 
-    // Stop if the map or the region does not exist
-    if (!gameMap || !region) {
-        return;
-    }
-    // Unlock the camera first, so the old region's limits do not squeeze the new one
-    gameMap.setMinZoom(0);
-    gameMap.setMaxBounds([[-90, -180], [90, 180]]);
-    // Fit the camera to the new region's box, without animation
-    gameMap.fitBounds(region.bounds, { animate: false });
-    // Do not allow zooming out further than the zoom that fits the region on this screen
-    gameMap.setMinZoom(gameMap.getZoom());
-    // Do not allow panning outside the region's box
-    gameMap.setMaxBounds(region.bounds);
-    // Go through every playable country
+    // Højde gange bredde i grader er godt nok til at sammenligne
+    return (box.getNorth() - box.getSouth()) * (box.getEast() - box.getWest());
+}
+
+// Dæm landene udenfor rundens region (dæmpede lande kan ikke klikkes på)
+function muteOutside(region: Region): void {
+    // Gå igennem alle tegnede lande
     layers.forEach((layer, code) => {
-        // Get the SVG element Leaflet drew for this country
-        const element = layer.getElement();
-
-        // Skip it if it has not been drawn
-        if (!element) {
-            return;
-        }
-        // Mute the country if it is outside this region (muted countries are drawn but cannot be clicked)
-        element.classList.toggle('country--muted', layerRegions.get(code) !== regionId);
+        // Spring over hvis landet ikke er tegnet
+        layer.getElement()?.classList.toggle('country--muted', !countryRegions.get(code)?.includes(region));
     });
 }
+
+// Flyt kameraet til regionen for dette land, men kun hvis den er en anden end sidste runde
+function showRegionFor(code: string): void {
+    // Stop hvis kortet ikke findes
+    if (!gameMap) {
+        return;
+    }
+    // Landets valgte regioner, og den mindste af dem (Skandinavien frem for Europa)
+    const options = countryRegions.get(code) ?? [];
+    const region = options.reduce<Region | null>(
+        (best, candidate) => (best === null || regionArea(candidate) < regionArea(best) ? candidate : best),
+        null,
+    );
+
+    // Stop hvis landet ikke hører til nogen valgt region, eller hvis kameraet allerede står rigtigt
+    if (!region || region === currentRegion) {
+        return;
+    }
+    // Husk regionen til næste runde
+    currentRegion = region;
+    // Lås kameraet op, så den gamle regions grænser ikke klemmer den nye
+    gameMap.setMinZoom(0);
+    gameMap.setMaxBounds([[-90, -180], [90, 180]]);
+    // Tilpas kameraet til den nye region, uden animation
+    gameMap.fitBounds(region.bounds, { animate: false });
+    // Ikke længere ud end det der passer til skærmen
+    gameMap.setMinZoom(gameMap.getZoom());
+    // Ikke videre væk end regionen
+    gameMap.setMaxBounds(region.bounds);
+    // Dæm landene udenfor regionen
+    muteOutside(region);
+}
+
+// Watch på target: flyt kameraet til rundens region
+watch(target, (current) => {
+    // Intet at vise før spillet er startet
+    if (current) {
+        showRegionFor(current.code);
+    }
+});
 
 // Recolour the map whenever the game changes the highlights
 watch(highlights, (current) => {
     // Update all country colours
     applyHighlights(current);
-});
-
-// Show the right region whenever a new country is up (this also resets the zoom every round)
-watch(target, (current) => {
-    // Nothing to show before the game has started
-    if (current) {
-        // Switch the map to this country's region
-        showRegion(current.regionId);
-    }
 });
 
 // Open the summary when the last turn is done (the rewards were already paid out by the game)
@@ -199,21 +226,22 @@ onMounted(() => {
     async function loadCountries(): Promise<void> {
         // Try the loading code, so any failure is caught below
         try {
-            // Fetch the GeoJSON file from the public folder and wait for the response
-            const response = await fetch('/data/maps/countries.geojson');
 
-            // Treat HTTP errors like a 404 (wrong path) as failures too
-            if (!response.ok) {
-                // Throw an error with a helpful message, which jumps to the catch block
-                throw new Error(`Failed to load countries: ${response.status}`);
+            // Hent landefilen og klassens indstillinger samtidig (eleven har én klasse)
+            const [data, settings] = await Promise.all([
+                loadCountryFeatures(),
+                gameSettingsStore.getCountryGameSettings(loginStore.currentUser?.classroomIds[0] ?? ''),
+            ]);
+
+            // De valgte regioner, med europe som nødløsning hvis ingen id passer
+            let activeRegions = regions.filter((r) => settings.regionIds.includes(r.id));
+
+            if (activeRegions.length === 0) {
+                activeRegions = regions.filter((r) => DEFAULT_COUNTRY_SETTINGS.regionIds.includes(r.id));
             }
-            // Convert the response body into a typed GeoJSON object
-            const data = (await response.json()) as FeatureCollection;
-
-            // Countries that belong to a playable region
-            const inRegions = data.features.filter((feature) => findRegion(feature) !== undefined);
-            // Everything else: always muted
-            const others = data.features.filter((feature) => findRegion(feature) === undefined);
+            // Lande i en eller anden region tegnes klikbare, resten er altid dæmpet
+            const inRegions = data.features.filter((f) => regions.some((r) => isInRegion(f, r)));
+            const others = data.features.filter((f) => !regions.some((r) => isInRegion(f, r)));
 
             // Draw the others first, muted and not clickable, so nothing disappears from the map
             geoJSON(toCollection(others), {
@@ -233,7 +261,6 @@ onMounted(() => {
                     if (layer instanceof Path) {
                         // Remember the layer and its region so the rounds can find them by code
                         layers.set(countryCode(feature), layer);
-                        layerRegions.set(countryCode(feature), findRegion(feature)?.id ?? '');
                     }
                     // Run this when the player clicks the country
                     layer.on('click', () => {
@@ -243,18 +270,16 @@ onMounted(() => {
                 },
             }).addTo(mapInstance);
 
-            // Hand every playable country to the game, which picks a region and a country for each turn
-            startGame(inRegions.flatMap((feature) => {
-                // Look up the country's region
-                const region = findRegion(feature);
+            // Kun landene i de valgte regioner kan klikkes på og trækkes som mål
+            const playable = inRegions.filter((f) => activeRegions.some((r) => isInRegion(f, r)));
 
-                // Skip countries without a region (cannot happen here, but TypeScript wants the check)
-                if (!region) {
-                    return [];
-                }
-                // The country as the game sees it
-                return [{ code: countryCode(feature), name: countryName(feature), regionId: region.id }];
-            }));
+            // Hvilke af de valgte regioner hvert land hører til, så runderne kan finde deres region
+            for (const feature of playable) {
+                countryRegions.set(countryCode(feature), activeRegions.filter((r) => isInRegion(feature, r)));
+            }
+
+            // Start spillet med landene og lærerens indstillinger (skal stå efter løkken, så regionerne er klar til første runde)
+            startGame(playable.map((f) => ({ code: countryCode(f), name: countryName(f) })), settings);
         } catch (error) {
             // Log the problem to the browser console so you can see what went wrong
             console.error('Could not load the map data:', error);
