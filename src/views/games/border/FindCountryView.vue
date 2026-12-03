@@ -34,6 +34,15 @@ const {
 
 // Whether the task description modal is open (it opens when the loading screen is done)
 const showDescription = ref(false);
+
+// Read the description aloud on its own, only when the game starts (not from the ? button)
+const speakOnOpen = ref(false);
+
+// Opens the description: with voice after the loading screen, without from the ? button
+function openDescription(withVoice: boolean): void {
+    speakOnOpen.value = withVoice;
+    showDescription.value = true;
+}
 // Whether the final summary modal is open
 const showQuizResult = ref(false);
 // The Leaflet map, created in onMounted (null until then)
@@ -56,6 +65,19 @@ const headerText = computed((): string => {
     }
     // The country to find and the turn counter
     return `Find: ${goal.name} (${turnNumber.value}/${totalTurns.value})`;
+});
+
+// The text that is read aloud: the same as the header, but without the turn counter
+const headerSpeech = computed((): string => {
+    // Read the country of this turn
+    const goal = target.value;
+
+    // Empty until the data has loaded, so the header hides the speech button
+    if (!goal) {
+        return '';
+    }
+    // Only the task itself, "1/5" would sound strange when read aloud
+    return `Find: ${goal.name}`;
 });
 
 // The text for the result modal: always about the CORRECT country, whatever the player clicked
@@ -246,7 +268,7 @@ onMounted(() => {
 
 <template>
     <!-- Loading screen with fun facts on top; the map is built and loads its countries underneath -->
-    <LoadingLayout @done="showDescription = true">
+    <LoadingLayout @done="openDescription(true)">
         <!-- Wrapper pinned to the window: the map fills it and the header floats on top -->
         <div class="game">
             <!-- The element Leaflet draws into, filling the whole screen -->
@@ -257,45 +279,30 @@ onMounted(() => {
                 <!-- Asks "are you sure?" before going back to the map -->
                 <ExitButton class="game__exit" />
                 <!-- The premade header; the text goes in its slot -->
-                <HeaderElement class="game__header">{{ headerText }}</HeaderElement>
+                <HeaderElement class="game__header" :title="headerText" :tts="true" :ttsText="headerSpeech">
+                </HeaderElement>
                 <!-- Small button that reopens the instructions -->
-                <button type="button" class="game__help" aria-label="Vis opgaven" @click="showDescription = true">
+                <button type="button" class="game__help" aria-label="Vis opgaven" @click="openDescription(false)">
                     ?
                 </button>
             </div>
 
-        <!-- Instructions: open at the start, and again from the button above -->
-        <TaskDescriptionModal
-          v-if="showDescription"
-          :content="countryGameDescription"
-          @close="showDescription = false"
-        />
+            <!-- Instructions: open at the start, and again from the button above -->
+            <TaskDescriptionModal v-if="showDescription" :content="countryGameDescription" :auto-speak="speakOnOpen"
+                @close="showDescription = false" />
 
-        <!-- Confirmation: says nothing about the country, the neutral highlight on the map is the only hint -->
-        <TaskConfirmationModal
-          v-if="phase === 'confirming'"
-          text="Er du sikker på dit valg?"
-          @confirm="confirmSelection"
-          @close="cancelSelection"
-        />
+            <!-- Confirmation: says nothing about the country, the neutral highlight on the map is the only hint -->
+            <TaskConfirmationModal v-if="phase === 'confirming'" text="Er du sikker på dit valg?"
+                @confirm="confirmSelection" @close="cancelSelection" />
 
-        <!-- Result of one turn; the answer and the fact are set before it appears -->
-        <TaskResultModal
-          v-if="phase === 'result'"
-          :is-correct="lastAnswerCorrect"
-          :fact="resultFact"
-          @close="nextTurn"
-        />
+            <!-- Result of one turn; the answer and the fact are set before it appears -->
+            <TaskResultModal v-if="phase === 'result'" :is-correct="lastAnswerCorrect" :fact="resultFact"
+                @close="nextTurn" />
 
-        <!-- Summary after the last turn -->
-        <QuizResultModal
-          v-if="showQuizResult"
-          :max-tasks="totalTurns"
-          :correct-tasks="correctCount"
-          :coins-gotten="coins"
-          :xp-gotten="xp"
-        />
-      </div>
+            <!-- Summary after the last turn -->
+            <QuizResultModal v-if="showQuizResult" :max-tasks="totalTurns" :correct-tasks="correctCount"
+                :coins-gotten="coins" :xp-gotten="xp" />
+        </div>
     </LoadingLayout>
 </template>
 
@@ -382,22 +389,26 @@ onMounted(() => {
     stroke-dasharray: none;
     transition: fill 0.2s;
 }
+
 // Neighbours that are not part of the quiz
 .game :deep(.country--muted) {
     fill: $modalStroke;
     // Makes the shape ignore clicks and hovers; !important so Leaflet's own click rule cannot override it
     pointer-events: none !important;
 }
+
 // The country the player just clicked, neutral so it gives nothing away
 .game :deep(.country--selected) {
     fill: $kosmoLemon;
     stroke-width: 3;
 }
+
 // The correct country
 .game :deep(.country--correct) {
     fill: $primary;
     stroke-width: 3;
 }
+
 // A wrong answer: a dashed border as well as the colour, so colour-blind players can tell it from green
 .game :deep(.country--wrong) {
     fill: $dangerButton;
