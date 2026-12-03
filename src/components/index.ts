@@ -19,6 +19,7 @@ export { default as ThermometerElement } from './games/ThermometerElement.vue';
 // add a new line here each time you create a new editor component (alphabetical)
 
 // modals
+export { default as InfoModal } from './modals/InfoModal.vue';
 export { default as LoginModal } from './modals/LoginModal.vue';
 export { default as MenuModal } from './modals/MenuModal.vue';
 export { default as TaskConfirmationModal } from './modals/TaskConfirmationModal.vue';
