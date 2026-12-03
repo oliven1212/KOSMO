@@ -29,6 +29,11 @@ defineProps<{
     text-decoration: none;
     box-sizing: border-box;
 
+    // RouterLink adds this class when the card's student is the one being viewed
+    &.router-link-exact-active {
+        background-color: c.$achievementUnlocked;
+    }
+
     &__text {
         font-size: 14px;
         line-height: 1.2;

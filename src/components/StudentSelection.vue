@@ -31,7 +31,7 @@ onMounted(async (): Promise<void> => {
                 <StudentCard
                 v-for="student in students"
                 :key="student.id"
-                :to="{ name: 'teacher-student-data' }"
+                :to="{ name: 'teacher-student-data', params: { classId, studentId: student.username } }"
                 :username="student.username"
                 :name="student.name"
                 />
