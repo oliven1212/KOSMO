@@ -36,7 +36,7 @@ onMounted(async (): Promise<void> => {
 
 <template>
     <div class="w-vw--100 h-vh--100 background flex flex--justify-center flex--align-center">
-        <MenuModal :title="'Vælg eller tilføj klasse'" class="menu-modal">
+        <MenuModal :title="'Vælg eller tilføj klasse'" :close-to="{ name: 'teacher-login' }" class="menu-modal">
             <ListContainer :columns="2">
                 <!-- Wrapper der er referencepunkt for den svævende liste -->
                 <div v-if="classroomStore.inactiveClassrooms.length" class="dropdown">

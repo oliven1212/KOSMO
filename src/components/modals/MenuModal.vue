@@ -1,10 +1,13 @@
 <script lang="ts" setup>
 import HeaderElement from '@/components/HeaderElement.vue';
+import type { RouteLocationRaw } from 'vue-router';
 import CloseButton from '@/components/buttons/CloseButton.vue';
 
 defineProps<{
     title: string;
     tts?: boolean;
+    /** Where the close button leads. Without it, the button's own default is used */
+    closeTo?: RouteLocationRaw;
 }>();
 </script>
 
@@ -22,7 +25,7 @@ defineProps<{
                 <div class="menuModal__tabs">
                     <slot name="tabs" /> <!-- fx <template #tabs><TabBar ... /></template> -->
                 </div>
-                <CloseButton class="menuModal__close" />
+                <CloseButton :to="closeTo" class="menuModal__close" />
             </div>
 
             <!-- So the scrollbar stays inside the rounded box -->

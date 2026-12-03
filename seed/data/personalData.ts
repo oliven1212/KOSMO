@@ -25,7 +25,7 @@ export const personalData: Omit<PersonalData, 'id'>[] = [
   { username: "alha34221", name: "Alma Hansen", classroomIds: ["class_sondermark_3a"] },
   { username: "lujo72739", name: "Lucas Jørgensen", classroomIds: ["class_sondermark_3a"] },
   { username: "clpo25776", name: "Clara Poulsen", classroomIds: ["class_sondermark_3a"] },
-  { username: "viol85648", name: "Victor Olesen", classroomIds: ["class_sondermark_3a"] },
+  { username: "viol85648", name: "Victor Alexander Christoffer Olesen", classroomIds: ["class_sondermark_3a"] },
 
   // ELEVER i 3.B, Søndermarkskolen
   { username: "elkr37052", name: "Ella Kristiansen", classroomIds: ["class_sondermark_3b"] },
