@@ -1,8 +1,8 @@
 import { ref } from 'vue';
 import { defineStore } from 'pinia';
-import { collection, doc, getDoc, getDocs } from 'firebase/firestore';
+import { collection, doc, getDoc, getDocs, query, where } from 'firebase/firestore';
 import { db } from '@/config/firebase';
-import type { Game } from '@/types/databaseTypes';
+import type { Game, GameResult } from '@/types/databaseTypes';
 
 // The games and their default settings. They rarely change, so each one is only fetched once
 export const useGameStore = defineStore('games', () => {
@@ -49,5 +49,14 @@ export const useGameStore = defineStore('games', () => {
         return games.value[game.id] ?? null;
     }
 
-    return { games, isLoading, getGames, getGame };
+    // Gets every round a student has played, across all games
+    async function getGameResults(userId: string): Promise<GameResult[]> {
+        const snapshot = await getDocs(query(collection(db, 'gameResults'), where('userId', '==', userId)));
+
+        return snapshot.docs.map((result): GameResult => {
+            return { id: result.id, ...result.data() as Omit<GameResult, 'id'> };
+        });
+    }
+
+    return { games, isLoading, getGames, getGame, getGameResults };
 });
