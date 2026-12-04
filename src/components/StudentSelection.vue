@@ -17,7 +17,7 @@ const students = ref<PersonalData[]>([]);
 
 // Loaded once. A new classroom means going back to the classroom selection, which mounts the component again
 onMounted(async (): Promise<void> => {
-    students.value = await classroomStore.fetchStudentsInClassroom(props.classId);
+    students.value = await classroomStore.getStudentsInClassroom(props.classId);
 });
 </script>
 

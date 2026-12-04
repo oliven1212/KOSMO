@@ -95,3 +95,16 @@ export function loadCountryFeatures(): Promise<FeatureCollection> {
     // Hand back the (new or stored) request
     return featuresRequest;
 }
+
+// Danish country names keyed by ADM0_A3 code (the code the country game saves), e.g. { DNK: "Danmark" }.
+// Uses loadCountryFeatures, so the map file is shared with the country game and only downloaded once
+export async function getCountryNames(): Promise<Record<string, string>> {
+    const data = await loadCountryFeatures();
+    const names: Record<string, string> = {};
+
+    for (const feature of data.features) {
+        names[countryCode(feature)] = countryName(feature);
+    }
+
+    return names;
+}

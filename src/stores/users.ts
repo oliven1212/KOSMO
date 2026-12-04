@@ -19,7 +19,17 @@ export const useUserStore = defineStore('users', () => {
         return snapshot.docs.map((d) => ({ id: d.id, ...d.data() }) as User);
     }
 
+    // Gets one user by its document ID (the username), or null if it does not exist
+    async function getUser(userId: string): Promise<User | null> {
+        const user = await getDoc(doc(db, 'users', userId));
 
-    return { fetchUsersWhere };
+        if (!user.exists()) {
+            return null;
+        }
+
+        return { id: user.id, ...user.data() as Omit<User, 'id'> };
+    }
+
+    return { fetchUsersWhere, getUser };
 });
 
