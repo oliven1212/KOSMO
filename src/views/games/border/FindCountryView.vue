@@ -16,14 +16,14 @@ import QuizResultModal from '@/components/modals/QuizResultModal.vue';
 const {
     phase, totalTurns, correctCount, lastAnswerCorrect, coins, xp,
     headerText, headerSpeech, resultFact,
-    showDescription, speakOnOpen, showQuizResult, openDescription,
+    showDescription, showQuizResult,
     cancelSelection, confirmSelection, nextTurn,
 } = useFindCountry('map');
 </script>
 
 <template>
     <!-- Loading screen with fun facts on top; the map is built and loads its countries underneath -->
-    <LoadingLayout @done="openDescription(true)">
+    <LoadingLayout @done="showDescription = true">
         <!-- Wrapper pinned to the window: the map fills it and the header floats on top -->
         <div class="game">
             <!-- The element Leaflet draws into, filling the whole screen -->
@@ -37,13 +37,13 @@ const {
                 <HeaderElement class="game__header" :title="headerText" :tts="true" :ttsText="headerSpeech">
                 </HeaderElement>
                 <!-- Small button that reopens the instructions -->
-                <button type="button" class="game__help" aria-label="Vis opgaven" @click="openDescription(false)">
+                <button type="button" class="game__help" aria-label="Vis opgaven" @click="showDescription = true">
                     ?
                 </button>
             </div>
 
             <!-- Instructions: open at the start, and again from the button above -->
-            <TaskDescriptionModal v-if="showDescription" :content="countryGameDescription" :auto-speak="speakOnOpen"
+            <TaskDescriptionModal v-if="showDescription" :content="countryGameDescription"
                 @close="showDescription = false" />
 
             <!-- Confirmation: says nothing about the country, the neutral highlight on the map is the only hint -->

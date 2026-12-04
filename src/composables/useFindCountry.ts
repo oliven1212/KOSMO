@@ -22,12 +22,9 @@ export interface UseFindCountry {
     headerText: ComputedRef<string>;
     headerSpeech: ComputedRef<string>;
     resultFact: ComputedRef<string>;
-    // Whether the description and summary modals are open, and whether the description reads itself aloud
+    // Whether the description and summary modals are open
     showDescription: Ref<boolean>;
-    speakOnOpen: Ref<boolean>;
     showQuizResult: Ref<boolean>;
-    // Opens the description: with voice after the loading screen, without from the ? button
-    openDescription: (withVoice: boolean) => void;
     // The player's choices in the confirmation and result modals
     cancelSelection: () => void;
     confirmSelection: () => void;
@@ -46,16 +43,8 @@ export function useFindCountry(mapId: string): UseFindCountry {
 
     // Whether the task description modal is open (it opens when the loading screen is done)
     const showDescription = ref(false);
-    // Read the description aloud on its own, only when the game starts (not from the ? button)
-    const speakOnOpen = ref(false);
     // Whether the final summary modal is open
     const showQuizResult = ref(false);
-
-    // Opens the description: with voice after the loading screen, without from the ? button
-    function openDescription(withVoice: boolean): void {
-        speakOnOpen.value = withVoice;
-        showDescription.value = true;
-    }
 
     // The text shown in the header
     const headerText = computed((): string => {
@@ -119,9 +108,7 @@ export function useFindCountry(mapId: string): UseFindCountry {
         headerSpeech,
         resultFact,
         showDescription,
-        speakOnOpen,
         showQuizResult,
-        openDescription,
         cancelSelection: game.cancelSelection,
         confirmSelection: game.confirmSelection,
         nextTurn: game.nextTurn,

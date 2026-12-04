@@ -19,15 +19,6 @@ const TOTAL_TURNS = 1;
 // Show the task description modal when the loading screen is done (LoadingLayout sends done)
 const showDescription = ref(false);
 
-// Read the description aloud on its own, only when the game starts (not from the ? button)
-const speakOnOpen = ref(false);
-
-// Opens the description: with voice after the loading screen, without from the ? button
-function openDescription(withVoice: boolean): void {
-    speakOnOpen.value = withVoice;
-    showDescription.value = true;
-}
-
 // The water phases the player drags onto the thermometers, top to bottom, with the temperature each one belongs to
 const waterPhases = [
     { name: 'Is', icon: Snowman, temperature: -10 },
@@ -121,11 +112,10 @@ function finish(): void {
 
 <template>
     <!-- Loading screen med fun facts, før spillet starter -->
-    <LoadingLayout @done="openDescription(true)">
+    <LoadingLayout @done="showDescription = true">
         <TaskDescriptionModal
             v-if="showDescription"
             :content="waterPhasesGameDescription"
-            :auto-speak="speakOnOpen"
             @close="showDescription = false"
         />
 
@@ -164,7 +154,7 @@ function finish(): void {
                 >
                 </HeaderElement>
                 <!-- Small button that reopens the task description; button + modal give the frame and colours -->
-                <button type="button" class="button modal topRow__help" aria-label="Vis opgaven" @click="openDescription(false)">
+                <button type="button" class="button modal topRow__help" aria-label="Vis opgaven" @click="showDescription = true">
                     ?
                 </button>
             </div>

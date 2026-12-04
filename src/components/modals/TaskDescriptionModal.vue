@@ -14,7 +14,6 @@
         <TaskDescriptionModal
             v-if="showDescription"
             :content="countryGameDescription"
-            :auto-speak="true"
             @close="showDescription = false"
         />
 
@@ -22,21 +21,17 @@
         - Always mount it with v-if, because it opens itself in onMounted.
         - content must be a complete TaskDescription (title and items), never an empty object.
         - @close must clear the parent's state, or the modal never disappears.
-        - auto-speak reads everything aloud when it opens (use it when the game starts, not from the ? button).
 -->
 
 <script setup lang="ts">
-// Bring in the Vue tools we use: computed (derived value), lifecycle hooks and ref (holds a value)
-import { computed, onMounted, onUnmounted, ref } from 'vue';
+// Bring in the Vue tools we use: computed (derived value), onMounted (runs on appear) and ref (holds a value)
+import { computed, onMounted, ref } from 'vue';
 import { TtsButton, StartButton } from '@/components/buttons';
 import type { TaskDescription } from '@/data/tasksTexts';
-import { speak, stopSpeaking } from '@/utils/speech';
 
 const props = defineProps<{
     /** The title, purpose, video and steps that are shown and read aloud */
     content: TaskDescription;
-    /** Read everything aloud as soon as the modal opens */
-    autoSpeak?: boolean;
 }>();
 
 // Declare the event we send UP to the parent
@@ -51,7 +46,7 @@ const dialogRef = ref<HTMLDialogElement | null>(null);
 // Whether the written steps are unfolded. Without a video they are always shown
 const showSteps = ref<boolean>(!props.content.video);
 
-// Title, purpose and steps as one string for reading aloud
+// Title, purpose and steps as one string for the read-aloud button (only read when the child presses it)
 const spokenText = computed((): string => {
     return [props.content.title, props.content.purpose, ...props.content.items]
         .filter((part): part is string => Boolean(part))
@@ -62,16 +57,6 @@ const spokenText = computed((): string => {
 onMounted((): void => {
     // Open the dialog as a modal (this gives the dark backdrop)
     dialogRef.value?.showModal();
-
-    // Read aloud on its own, so the children know why and how the game is played
-    if (props.autoSpeak) {
-        speak(spokenText.value);
-    }
-});
-
-// Stop talking when the modal disappears
-onUnmounted((): void => {
-    stopSpeaking();
 });
 
 // Runs when Start is clicked
