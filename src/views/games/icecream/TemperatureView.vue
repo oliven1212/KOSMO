@@ -9,6 +9,9 @@ import LoadingLayout from '@/layouts/LoadingLayout.vue';
 import { Glass, Pot, Snowman } from '@/components/icons/games';
 // Same phases as the border game; this game has no data to load, so it starts in playing
 import type { GamePhase } from '@/data/types/gamePhase';
+import { useAchievementStore } from '@/stores/achievements';
+
+const achievementStore = useAchievementStore();
 
 // This game has a single turn (the border game calls its count totalTurns too)
 const TOTAL_TURNS = 1;
@@ -87,6 +90,8 @@ function confirmAnswer(): void {
     // Count correct answers for the final score
     if (correct) {
         correctCount.value += 1;
+        // All three phases were placed correctly
+        void achievementStore.unlock('phaseMaster');
     }
     phase.value = 'result';
 }

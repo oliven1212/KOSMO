@@ -23,7 +23,7 @@ export const users: Omit<User, 'id' | 'email' | 'classroomIds'>[] = [
     role: "student",
     coins: 20,
     xp: 0,
-    unlockedAchievementIds: ["firstLanding"],
+    unlockedAchievementIds: [],
     kosmo: {
       kosmoName: "Fnug",
       skinColor: "mint",
@@ -107,7 +107,7 @@ export const users: Omit<User, 'id' | 'email' | 'classroomIds'>[] = [
     role: "student",
     coins: 42,
     xp: 18,
-    unlockedAchievementIds: ["firstLanding"],
+    unlockedAchievementIds: [],
     kosmo: {
       kosmoName: "Kiks",
       skinColor: "mint",
@@ -143,7 +143,7 @@ export const users: Omit<User, 'id' | 'email' | 'classroomIds'>[] = [
       unlockedClothingIds: ["cust_clothing_blue_outfit", "cust_clothing_yellow_outfit"],
     },
   },
-  // Victor Olesen
+  // Victor Alexander Christoffer Olesen
   {
     personalId: "viol85648",
     role: "student",
@@ -193,7 +193,7 @@ export const users: Omit<User, 'id' | 'email' | 'classroomIds'>[] = [
     role: "student",
     coins: 64,
     xp: 36,
-    unlockedAchievementIds: ["firstLanding"],
+    unlockedAchievementIds: [],
     kosmo: {
       kosmoName: "Fnug",
       skinColor: "mint",
@@ -277,7 +277,7 @@ export const users: Omit<User, 'id' | 'email' | 'classroomIds'>[] = [
     role: "student",
     coins: 86,
     xp: 54,
-    unlockedAchievementIds: ["firstLanding"],
+    unlockedAchievementIds: [],
     kosmo: {
       kosmoName: "Kiks",
       skinColor: "mint",
@@ -307,7 +307,7 @@ export const users: Omit<User, 'id' | 'email' | 'classroomIds'>[] = [
     role: "student",
     coins: 98,
     xp: 115,
-    unlockedAchievementIds: ["firstLanding"],
+    unlockedAchievementIds: [],
     kosmo: {
       kosmoName: "Bobbel",
       skinColor: "syren",
@@ -335,7 +335,7 @@ export const users: Omit<User, 'id' | 'email' | 'classroomIds'>[] = [
     role: "student",
     coins: 217,
     xp: 54,
-    unlockedAchievementIds: ["firstLanding"],
+    unlockedAchievementIds: [],
     kosmo: {
       kosmoName: "Gnist",
       skinColor: "citron",
@@ -363,7 +363,7 @@ export const users: Omit<User, 'id' | 'email' | 'classroomIds'>[] = [
     role: "student",
     coins: 125,
     xp: 47,
-    unlockedAchievementIds: ["firstLanding"],
+    unlockedAchievementIds: [],
     kosmo: {
       kosmoName: "Tøffe",
       skinColor: "citron",
@@ -377,7 +377,7 @@ export const users: Omit<User, 'id' | 'email' | 'classroomIds'>[] = [
     role: "student",
     coins: 151,
     xp: 102,
-    unlockedAchievementIds: ["firstLanding"],
+    unlockedAchievementIds: [],
     kosmo: {
       kosmoName: "Bjørn",
       skinColor: "citron",
@@ -391,7 +391,7 @@ export const users: Omit<User, 'id' | 'email' | 'classroomIds'>[] = [
     role: "student",
     coins: 136,
     xp: 219,
-    unlockedAchievementIds: ["firstLanding"],
+    unlockedAchievementIds: [],
     kosmo: {
       kosmoName: "Kiks",
       skinColor: "citron",
@@ -433,7 +433,7 @@ export const users: Omit<User, 'id' | 'email' | 'classroomIds'>[] = [
     role: "student",
     coins: 176,
     xp: 265,
-    unlockedAchievementIds: ["firstLanding"],
+    unlockedAchievementIds: [],
     kosmo: {
       kosmoName: "Gnist",
       skinColor: "himmel",
@@ -449,7 +449,7 @@ export const users: Omit<User, 'id' | 'email' | 'classroomIds'>[] = [
     role: "student",
     coins: 49,
     xp: 138,
-    unlockedAchievementIds: ["firstLanding"],
+    unlockedAchievementIds: [],
     kosmo: {
       kosmoName: "Fnug",
       skinColor: "mint",
@@ -477,7 +477,7 @@ export const users: Omit<User, 'id' | 'email' | 'classroomIds'>[] = [
     role: "student",
     coins: 29,
     xp: 14,
-    unlockedAchievementIds: ["firstLanding"],
+    unlockedAchievementIds: [],
     kosmo: {
       kosmoName: "Bjørn",
       skinColor: "citron",
@@ -519,7 +519,7 @@ export const users: Omit<User, 'id' | 'email' | 'classroomIds'>[] = [
     role: "student",
     coins: 91,
     xp: 282,
-    unlockedAchievementIds: ["firstLanding"],
+    unlockedAchievementIds: [],
     kosmo: {
       kosmoName: "Luna",
       skinColor: "citron",
@@ -533,7 +533,7 @@ export const users: Omit<User, 'id' | 'email' | 'classroomIds'>[] = [
     role: "student",
     coins: 103,
     xp: 84,
-    unlockedAchievementIds: ["firstLanding"],
+    unlockedAchievementIds: [],
     kosmo: {
       kosmoName: "Pip",
       skinColor: "fersken",
@@ -547,7 +547,7 @@ export const users: Omit<User, 'id' | 'email' | 'classroomIds'>[] = [
     role: "student",
     coins: 95,
     xp: 122,
-    unlockedAchievementIds: ["firstLanding"],
+    unlockedAchievementIds: [],
     kosmo: {
       kosmoName: "Luna",
       skinColor: "mint",
@@ -561,7 +561,7 @@ export const users: Omit<User, 'id' | 'email' | 'classroomIds'>[] = [
     role: "student",
     coins: 35,
     xp: 223,
-    unlockedAchievementIds: ["firstLanding"],
+    unlockedAchievementIds: [],
     kosmo: {
       kosmoName: "Bobbel",
       skinColor: "syren",
@@ -575,7 +575,7 @@ export const users: Omit<User, 'id' | 'email' | 'classroomIds'>[] = [
     role: "student",
     coins: 131,
     xp: 32,
-    unlockedAchievementIds: ["firstLanding"],
+    unlockedAchievementIds: [],
     kosmo: {
       kosmoName: "Pip",
       skinColor: "syren",
@@ -591,7 +591,7 @@ export const users: Omit<User, 'id' | 'email' | 'classroomIds'>[] = [
     role: "student",
     coins: 37,
     xp: 78,
-    unlockedAchievementIds: ["firstLanding"],
+    unlockedAchievementIds: [],
     kosmo: {
       kosmoName: "Mynte",
       skinColor: "syren",
@@ -605,7 +605,7 @@ export const users: Omit<User, 'id' | 'email' | 'classroomIds'>[] = [
     role: "student",
     coins: 183,
     xp: 250,
-    unlockedAchievementIds: ["firstLanding"],
+    unlockedAchievementIds: [],
     kosmo: {
       kosmoName: "Sprut",
       skinColor: "syren",
@@ -633,7 +633,7 @@ export const users: Omit<User, 'id' | 'email' | 'classroomIds'>[] = [
     role: "student",
     coins: 18,
     xp: 236,
-    unlockedAchievementIds: ["firstLanding"],
+    unlockedAchievementIds: [],
     kosmo: {
       kosmoName: "Bobbel",
       skinColor: "fersken",
@@ -661,7 +661,7 @@ export const users: Omit<User, 'id' | 'email' | 'classroomIds'>[] = [
     role: "student",
     coins: 146,
     xp: 250,
-    unlockedAchievementIds: ["firstLanding"],
+    unlockedAchievementIds: [],
     kosmo: {
       kosmoName: "Mynte",
       skinColor: "fersken",
@@ -675,7 +675,7 @@ export const users: Omit<User, 'id' | 'email' | 'classroomIds'>[] = [
     role: "student",
     coins: 147,
     xp: 106,
-    unlockedAchievementIds: ["firstLanding"],
+    unlockedAchievementIds: [],
     kosmo: {
       kosmoName: "Pip",
       skinColor: "rosa",
@@ -689,7 +689,7 @@ export const users: Omit<User, 'id' | 'email' | 'classroomIds'>[] = [
     role: "student",
     coins: 152,
     xp: 289,
-    unlockedAchievementIds: ["firstLanding"],
+    unlockedAchievementIds: [],
     kosmo: {
       kosmoName: "Pip",
       skinColor: "citron",
@@ -703,7 +703,7 @@ export const users: Omit<User, 'id' | 'email' | 'classroomIds'>[] = [
     role: "student",
     coins: 49,
     xp: 225,
-    unlockedAchievementIds: ["firstLanding"],
+    unlockedAchievementIds: [],
     kosmo: {
       kosmoName: "Sprut",
       skinColor: "rosa",
@@ -747,7 +747,7 @@ export const users: Omit<User, 'id' | 'email' | 'classroomIds'>[] = [
     role: "student",
     coins: 73,
     xp: 251,
-    unlockedAchievementIds: ["firstLanding"],
+    unlockedAchievementIds: [],
     kosmo: {
       kosmoName: "Mynte",
       skinColor: "rosa",
@@ -761,7 +761,7 @@ export const users: Omit<User, 'id' | 'email' | 'classroomIds'>[] = [
     role: "student",
     coins: 22,
     xp: 142,
-    unlockedAchievementIds: ["firstLanding"],
+    unlockedAchievementIds: [],
     kosmo: {
       kosmoName: "Mynte",
       skinColor: "syren",
@@ -775,7 +775,7 @@ export const users: Omit<User, 'id' | 'email' | 'classroomIds'>[] = [
     role: "student",
     coins: 133,
     xp: 96,
-    unlockedAchievementIds: ["firstLanding"],
+    unlockedAchievementIds: [],
     kosmo: {
       kosmoName: "Sprut",
       skinColor: "fersken",
@@ -789,7 +789,7 @@ export const users: Omit<User, 'id' | 'email' | 'classroomIds'>[] = [
     role: "student",
     coins: 84,
     xp: 230,
-    unlockedAchievementIds: ["firstLanding"],
+    unlockedAchievementIds: [],
     kosmo: {
       kosmoName: "Kiks",
       skinColor: "fersken",
@@ -817,7 +817,7 @@ export const users: Omit<User, 'id' | 'email' | 'classroomIds'>[] = [
     role: "student",
     coins: 42,
     xp: 1,
-    unlockedAchievementIds: ["firstLanding"],
+    unlockedAchievementIds: [],
     kosmo: {
       kosmoName: "Stjerne",
       skinColor: "rosa",
@@ -831,7 +831,7 @@ export const users: Omit<User, 'id' | 'email' | 'classroomIds'>[] = [
     role: "student",
     coins: 80,
     xp: 19,
-    unlockedAchievementIds: ["firstLanding"],
+    unlockedAchievementIds: [],
     kosmo: {
       kosmoName: "Pip",
       skinColor: "rosa",
@@ -845,7 +845,7 @@ export const users: Omit<User, 'id' | 'email' | 'classroomIds'>[] = [
     role: "student",
     coins: 163,
     xp: 222,
-    unlockedAchievementIds: ["firstLanding"],
+    unlockedAchievementIds: [],
     kosmo: {
       kosmoName: "Tøffe",
       skinColor: "mint",
@@ -859,7 +859,7 @@ export const users: Omit<User, 'id' | 'email' | 'classroomIds'>[] = [
     role: "student",
     coins: 83,
     xp: 193,
-    unlockedAchievementIds: ["firstLanding"],
+    unlockedAchievementIds: [],
     kosmo: {
       kosmoName: "Bamse",
       skinColor: "himmel",
@@ -889,7 +889,7 @@ export const users: Omit<User, 'id' | 'email' | 'classroomIds'>[] = [
     role: "student",
     coins: 70,
     xp: 25,
-    unlockedAchievementIds: ["firstLanding"],
+    unlockedAchievementIds: [],
     kosmo: {
       kosmoName: "Mynte",
       skinColor: "syren",
@@ -903,7 +903,7 @@ export const users: Omit<User, 'id' | 'email' | 'classroomIds'>[] = [
     role: "student",
     coins: 81,
     xp: 125,
-    unlockedAchievementIds: ["firstLanding"],
+    unlockedAchievementIds: [],
     kosmo: {
       kosmoName: "Bjørn",
       skinColor: "himmel",
@@ -917,7 +917,7 @@ export const users: Omit<User, 'id' | 'email' | 'classroomIds'>[] = [
     role: "student",
     coins: 141,
     xp: 160,
-    unlockedAchievementIds: ["firstLanding"],
+    unlockedAchievementIds: [],
     kosmo: {
       kosmoName: "Pip",
       skinColor: "rosa",
@@ -931,7 +931,7 @@ export const users: Omit<User, 'id' | 'email' | 'classroomIds'>[] = [
     role: "student",
     coins: 203,
     xp: 176,
-    unlockedAchievementIds: ["firstLanding"],
+    unlockedAchievementIds: [],
     kosmo: {
       kosmoName: "Pip",
       skinColor: "rosa",
@@ -945,7 +945,7 @@ export const users: Omit<User, 'id' | 'email' | 'classroomIds'>[] = [
     role: "student",
     coins: 87,
     xp: 176,
-    unlockedAchievementIds: ["firstLanding"],
+    unlockedAchievementIds: [],
     kosmo: {
       kosmoName: "Tøffe",
       skinColor: "himmel",
@@ -973,7 +973,7 @@ export const users: Omit<User, 'id' | 'email' | 'classroomIds'>[] = [
     role: "student",
     coins: 17,
     xp: 33,
-    unlockedAchievementIds: ["firstLanding"],
+    unlockedAchievementIds: [],
     kosmo: {
       kosmoName: "Bjørn",
       skinColor: "mint",
@@ -1001,7 +1001,7 @@ export const users: Omit<User, 'id' | 'email' | 'classroomIds'>[] = [
     role: "student",
     coins: 96,
     xp: 244,
-    unlockedAchievementIds: ["firstLanding"],
+    unlockedAchievementIds: [],
     kosmo: {
       kosmoName: "Tøffe",
       skinColor: "fersken",
@@ -1017,7 +1017,7 @@ export const users: Omit<User, 'id' | 'email' | 'classroomIds'>[] = [
     role: "student",
     coins: 68,
     xp: 13,
-    unlockedAchievementIds: ["firstLanding"],
+    unlockedAchievementIds: [],
     kosmo: {
       kosmoName: "Fnug",
       skinColor: "fersken",
@@ -1031,7 +1031,7 @@ export const users: Omit<User, 'id' | 'email' | 'classroomIds'>[] = [
     role: "student",
     coins: 133,
     xp: 23,
-    unlockedAchievementIds: ["firstLanding"],
+    unlockedAchievementIds: [],
     kosmo: {
       kosmoName: "Tøffe",
       skinColor: "mint",
@@ -1059,7 +1059,7 @@ export const users: Omit<User, 'id' | 'email' | 'classroomIds'>[] = [
     role: "student",
     coins: 49,
     xp: 257,
-    unlockedAchievementIds: ["firstLanding"],
+    unlockedAchievementIds: [],
     kosmo: {
       kosmoName: "Kiks",
       skinColor: "mint",
@@ -1073,7 +1073,7 @@ export const users: Omit<User, 'id' | 'email' | 'classroomIds'>[] = [
     role: "student",
     coins: 198,
     xp: 179,
-    unlockedAchievementIds: ["firstLanding"],
+    unlockedAchievementIds: [],
     kosmo: {
       kosmoName: "Stjerne",
       skinColor: "rosa",
@@ -1129,7 +1129,7 @@ export const users: Omit<User, 'id' | 'email' | 'classroomIds'>[] = [
     role: "student",
     coins: 39,
     xp: 248,
-    unlockedAchievementIds: ["firstLanding"],
+    unlockedAchievementIds: [],
     kosmo: {
       kosmoName: "Pip",
       skinColor: "mint",
@@ -1173,7 +1173,7 @@ export const users: Omit<User, 'id' | 'email' | 'classroomIds'>[] = [
     role: "student",
     coins: 99,
     xp: 120,
-    unlockedAchievementIds: ["firstLanding"],
+    unlockedAchievementIds: [],
     kosmo: {
       kosmoName: "Pip",
       skinColor: "citron",
@@ -1201,7 +1201,7 @@ export const users: Omit<User, 'id' | 'email' | 'classroomIds'>[] = [
     role: "student",
     coins: 109,
     xp: 54,
-    unlockedAchievementIds: ["firstLanding"],
+    unlockedAchievementIds: [],
     kosmo: {
       kosmoName: "Bobbel",
       skinColor: "rosa",
@@ -1215,7 +1215,7 @@ export const users: Omit<User, 'id' | 'email' | 'classroomIds'>[] = [
     role: "student",
     coins: 95,
     xp: 255,
-    unlockedAchievementIds: ["firstLanding"],
+    unlockedAchievementIds: [],
     kosmo: {
       kosmoName: "Kiks",
       skinColor: "mint",
@@ -1229,7 +1229,7 @@ export const users: Omit<User, 'id' | 'email' | 'classroomIds'>[] = [
     role: "student",
     coins: 16,
     xp: 60,
-    unlockedAchievementIds: ["firstLanding"],
+    unlockedAchievementIds: [],
     kosmo: {
       kosmoName: "Sprut",
       skinColor: "himmel",
@@ -1243,7 +1243,7 @@ export const users: Omit<User, 'id' | 'email' | 'classroomIds'>[] = [
     role: "student",
     coins: 209,
     xp: 50,
-    unlockedAchievementIds: ["firstLanding"],
+    unlockedAchievementIds: [],
     kosmo: {
       kosmoName: "Gnist",
       skinColor: "himmel",
@@ -1271,7 +1271,7 @@ export const users: Omit<User, 'id' | 'email' | 'classroomIds'>[] = [
     role: "student",
     coins: 133,
     xp: 246,
-    unlockedAchievementIds: ["firstLanding"],
+    unlockedAchievementIds: [],
     kosmo: {
       kosmoName: "Bobbel",
       skinColor: "rosa",
@@ -1329,7 +1329,7 @@ export const users: Omit<User, 'id' | 'email' | 'classroomIds'>[] = [
     role: "student",
     coins: 86,
     xp: 236,
-    unlockedAchievementIds: ["firstLanding"],
+    unlockedAchievementIds: [],
     kosmo: {
       kosmoName: "Gnist",
       skinColor: "mint",
@@ -1343,7 +1343,7 @@ export const users: Omit<User, 'id' | 'email' | 'classroomIds'>[] = [
     role: "student",
     coins: 71,
     xp: 47,
-    unlockedAchievementIds: ["firstLanding"],
+    unlockedAchievementIds: [],
     kosmo: {
       kosmoName: "Sprut",
       skinColor: "citron",
@@ -1371,7 +1371,7 @@ export const users: Omit<User, 'id' | 'email' | 'classroomIds'>[] = [
     role: "student",
     coins: 120,
     xp: 102,
-    unlockedAchievementIds: ["firstLanding"],
+    unlockedAchievementIds: [],
     kosmo: {
       kosmoName: "Fnug",
       skinColor: "rosa",
@@ -1399,7 +1399,7 @@ export const users: Omit<User, 'id' | 'email' | 'classroomIds'>[] = [
     role: "student",
     coins: 204,
     xp: 94,
-    unlockedAchievementIds: ["firstLanding"],
+    unlockedAchievementIds: [],
     kosmo: {
       kosmoName: "Sprut",
       skinColor: "rosa",
@@ -1427,7 +1427,7 @@ export const users: Omit<User, 'id' | 'email' | 'classroomIds'>[] = [
     role: "student",
     coins: 24,
     xp: 17,
-    unlockedAchievementIds: ["firstLanding"],
+    unlockedAchievementIds: [],
     kosmo: {
       kosmoName: "Bjørn",
       skinColor: "fersken",
@@ -1471,7 +1471,7 @@ export const users: Omit<User, 'id' | 'email' | 'classroomIds'>[] = [
     role: "student",
     coins: 122,
     xp: 22,
-    unlockedAchievementIds: ["firstLanding"],
+    unlockedAchievementIds: [],
     kosmo: {
       kosmoName: "Pip",
       skinColor: "rosa",
@@ -1485,7 +1485,7 @@ export const users: Omit<User, 'id' | 'email' | 'classroomIds'>[] = [
     role: "student",
     coins: 186,
     xp: 111,
-    unlockedAchievementIds: ["firstLanding"],
+    unlockedAchievementIds: [],
     kosmo: {
       kosmoName: "Fnug",
       skinColor: "fersken",
@@ -1513,7 +1513,7 @@ export const users: Omit<User, 'id' | 'email' | 'classroomIds'>[] = [
     role: "student",
     coins: 183,
     xp: 165,
-    unlockedAchievementIds: ["firstLanding"],
+    unlockedAchievementIds: [],
     kosmo: {
       kosmoName: "Pip",
       skinColor: "citron",
@@ -1527,7 +1527,7 @@ export const users: Omit<User, 'id' | 'email' | 'classroomIds'>[] = [
     role: "student",
     coins: 205,
     xp: 43,
-    unlockedAchievementIds: ["firstLanding"],
+    unlockedAchievementIds: [],
     kosmo: {
       kosmoName: "Luna",
       skinColor: "fersken",
@@ -1555,7 +1555,7 @@ export const users: Omit<User, 'id' | 'email' | 'classroomIds'>[] = [
     role: "student",
     coins: 174,
     xp: 170,
-    unlockedAchievementIds: ["firstLanding"],
+    unlockedAchievementIds: [],
     kosmo: {
       kosmoName: "Mynte",
       skinColor: "citron",
@@ -1613,7 +1613,7 @@ export const users: Omit<User, 'id' | 'email' | 'classroomIds'>[] = [
     role: "student",
     coins: 202,
     xp: 270,
-    unlockedAchievementIds: ["firstLanding"],
+    unlockedAchievementIds: [],
     kosmo: {
       kosmoName: "Luna",
       skinColor: "syren",
@@ -1627,7 +1627,7 @@ export const users: Omit<User, 'id' | 'email' | 'classroomIds'>[] = [
     role: "student",
     coins: 172,
     xp: 272,
-    unlockedAchievementIds: ["firstLanding"],
+    unlockedAchievementIds: [],
     kosmo: {
       kosmoName: "Mynte",
       skinColor: "fersken",
@@ -1669,7 +1669,7 @@ export const users: Omit<User, 'id' | 'email' | 'classroomIds'>[] = [
     role: "student",
     coins: 169,
     xp: 96,
-    unlockedAchievementIds: ["firstLanding"],
+    unlockedAchievementIds: [],
     kosmo: {
       kosmoName: "Sprut",
       skinColor: "citron",
@@ -1683,7 +1683,7 @@ export const users: Omit<User, 'id' | 'email' | 'classroomIds'>[] = [
     role: "student",
     coins: 162,
     xp: 233,
-    unlockedAchievementIds: ["firstLanding"],
+    unlockedAchievementIds: [],
     kosmo: {
       kosmoName: "Pip",
       skinColor: "syren",
@@ -1697,7 +1697,7 @@ export const users: Omit<User, 'id' | 'email' | 'classroomIds'>[] = [
     role: "student",
     coins: 35,
     xp: 102,
-    unlockedAchievementIds: ["firstLanding"],
+    unlockedAchievementIds: [],
     kosmo: {
       kosmoName: "Fnug",
       skinColor: "rosa",
@@ -1741,7 +1741,7 @@ export const users: Omit<User, 'id' | 'email' | 'classroomIds'>[] = [
     role: "student",
     coins: 195,
     xp: 96,
-    unlockedAchievementIds: ["firstLanding"],
+    unlockedAchievementIds: [],
     kosmo: {
       kosmoName: "Bjørn",
       skinColor: "syren",
@@ -1769,7 +1769,7 @@ export const users: Omit<User, 'id' | 'email' | 'classroomIds'>[] = [
     role: "student",
     coins: 66,
     xp: 92,
-    unlockedAchievementIds: ["firstLanding"],
+    unlockedAchievementIds: [],
     kosmo: {
       kosmoName: "Fnug",
       skinColor: "mint",
@@ -1783,7 +1783,7 @@ export const users: Omit<User, 'id' | 'email' | 'classroomIds'>[] = [
     role: "student",
     coins: 158,
     xp: 69,
-    unlockedAchievementIds: ["firstLanding"],
+    unlockedAchievementIds: [],
     kosmo: {
       kosmoName: "Sprut",
       skinColor: "rosa",
@@ -1797,7 +1797,7 @@ export const users: Omit<User, 'id' | 'email' | 'classroomIds'>[] = [
     role: "student",
     coins: 120,
     xp: 67,
-    unlockedAchievementIds: ["firstLanding"],
+    unlockedAchievementIds: [],
     kosmo: {
       kosmoName: "Gnist",
       skinColor: "mint",
@@ -1811,7 +1811,7 @@ export const users: Omit<User, 'id' | 'email' | 'classroomIds'>[] = [
     role: "student",
     coins: 129,
     xp: 180,
-    unlockedAchievementIds: ["firstLanding"],
+    unlockedAchievementIds: [],
     kosmo: {
       kosmoName: "Bjørn",
       skinColor: "fersken",
@@ -1869,7 +1869,7 @@ export const users: Omit<User, 'id' | 'email' | 'classroomIds'>[] = [
     role: "student",
     coins: 87,
     xp: 133,
-    unlockedAchievementIds: ["firstLanding"],
+    unlockedAchievementIds: [],
     kosmo: {
       kosmoName: "Fnug",
       skinColor: "himmel",
@@ -1925,7 +1925,7 @@ export const users: Omit<User, 'id' | 'email' | 'classroomIds'>[] = [
     role: "student",
     coins: 99,
     xp: 119,
-    unlockedAchievementIds: ["firstLanding"],
+    unlockedAchievementIds: [],
     kosmo: {
       kosmoName: "Sprut",
       skinColor: "mint",
@@ -1953,7 +1953,7 @@ export const users: Omit<User, 'id' | 'email' | 'classroomIds'>[] = [
     role: "student",
     coins: 112,
     xp: 237,
-    unlockedAchievementIds: ["firstLanding"],
+    unlockedAchievementIds: [],
     kosmo: {
       kosmoName: "Stjerne",
       skinColor: "himmel",
@@ -1981,7 +1981,7 @@ export const users: Omit<User, 'id' | 'email' | 'classroomIds'>[] = [
     role: "student",
     coins: 63,
     xp: 228,
-    unlockedAchievementIds: ["firstLanding"],
+    unlockedAchievementIds: [],
     kosmo: {
       kosmoName: "Sprut",
       skinColor: "rosa",

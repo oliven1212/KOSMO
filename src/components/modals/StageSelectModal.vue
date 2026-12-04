@@ -1,10 +1,11 @@
 <script setup lang="ts">
-import { ref } from 'vue';
+import { computed, ref } from 'vue';
 import { useRouter } from 'vue-router';
-import { CloseButton, StartButton } from '@/components/buttons';
+import { CloseButton, StartButton, TtsButton } from '@/components/buttons';
 import { Coins } from '@/components/icons';
 import { REWARD_MONEY, REWARD_XP } from '@/data/rewards';
 import type { Game } from '@/types/databaseTypes';
+import { stopSpeaking } from '@/utils/speech';
 
 const router = useRouter();
 
@@ -15,6 +16,27 @@ const stage = ref<Game | null>(null);
 const totalTurns = ref<number>(0);
 // True when the student has finished the task and the teacher has not unlocked it again
 const isLocked = ref<boolean>(false);
+
+// Everything the modal shows, as one text for the read-aloud button
+const spokenText = computed((): string => {
+    if (!stage.value) {
+        return '';
+    }
+
+    const parts = [
+        stage.value.title,
+        stage.value.description,
+        `${totalTurns.value} spørgsmål.`,
+        `Tjen op til ${REWARD_MONEY} mønter.`,
+        `Tjen op til ${REWARD_XP} xp.`,
+    ];
+
+    if (isLocked.value) {
+        parts.push('Du har klaret den. Vil du prøve igen, skal din lærer låse den op.');
+    }
+
+    return parts.join(' ');
+});
 
 // Opens the modal with a dark backdrop for the given game
 function open(target: Game, turns: number, locked = false): void {
@@ -44,7 +66,8 @@ defineExpose({ open });
 
 <template>
     <!-- The Esc key closes the dialog natively, so no extra handling is needed -->
-    <dialog ref="dialogRef" class="modal p--4 stageSelect">
+    <!-- The content stays mounted while the dialog is closed, so the reading is stopped on close (also by Esc) -->
+    <dialog ref="dialogRef" class="modal p--4 stageSelect" @close="stopSpeaking">
         <!-- Grid on a wrapper and not the <dialog>, since display: grid would show the dialog while it is closed -->
         <div v-if="stage" class="grid grid--gap-3 stageSelect__body">
             <!-- Title, close button and description as one block, the tall close button gives the space below the title -->
@@ -69,7 +92,9 @@ defineExpose({ open });
                 Du har klaret den. Vil du prøve igen, skal din lærer låse den op.
             </p>
 
-            <div class="flex flex--just-end">
+            <!-- Read aloud on the left, start on the right, like the other modals -->
+            <div class="flex flex--just-between flex--align-center">
+                <TtsButton :text="spokenText" class="stageSelect__tts" />
                 <StartButton :disabled="isLocked" class="stageSelect__start" @click="onStart" />
             </div>
         </div>
@@ -125,7 +150,8 @@ defineExpose({ open });
         background-color: c.$achievementUnlocked;
     }
 
-    &__start {
+    &__start,
+    &__tts {
         width: 64px;
         height: 64px;
     }

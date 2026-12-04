@@ -58,7 +58,7 @@ const router = createRouter({
                     component: () => import('@/views/teacher/ClassDataView.vue'),
                 },
                 {
-                    path: 'student-data',
+                    path: 'student-data/:classId/:studentId',
                     name: 'teacher-student-data',
                     component: () => import('@/views/teacher/StudentDataView.vue'),
                 },

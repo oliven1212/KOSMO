@@ -1,31 +1,19 @@
-// Import the Vue helpers and the types we use in the returned object
 import { computed, ref, type ComputedRef, type Ref } from 'vue';
-// Import the shared reward formula and payout
+import { useAchievementStore } from '@/stores/achievements';
 import { calculateReward, giveReward } from '@/data/rewards';
-// Import the phases every minigame shares
 import type { GamePhase } from '@/data/types/gamePhase';
+import type { CountryGameSettings } from '@/data/countryGameSettings';
 
-// Default number of turns in one game; can be overridden through the options
-export const DEFAULT_TOTAL_TURNS = 10;
-
-// A country as the game sees it: just a code and a name
+// A country as the game sees it: just a code and a name (the region is no longer needed, the settings decide)
 export interface Country {
     // Unique code (ADM0_A3) used to compare answers
     code: string;
     // Name shown to the player
     name: string;
-    // The id of the region the country belongs to
-    regionId: string;
 }
 
 // How a country should be coloured on the map
 export type Highlight = 'selected' | 'correct' | 'wrong';
-
-// Settings a game can be started with (more can be added later, like a region id)
-export interface CountryGameOptions {
-    // How many countries the player must find in total
-    totalTurns?: number;
-}
 
 // Everything the view can use from the game
 export interface CountryGame {
@@ -47,8 +35,8 @@ export interface CountryGame {
     coins: ComputedRef<number>;
     // XP earned, based on the share of correct answers
     xp: ComputedRef<number>;
-    // Start a new game with the countries that are playable
-    startGame: (playable: Country[]) => void;
+    // Start a new game: the countries that can be clicked, and the teacher's settings
+    startGame: (playable: Country[], settings: CountryGameSettings) => void;
     // The player clicked a country on the map
     selectCountry: (code: string) => void;
     // The player chose another country in the confirmation modal
@@ -84,53 +72,24 @@ function shuffle<T>(items: T[]): T[] {
     return copy;
 }
 
-// Pick the countries to find, a random region first and then a country in it
-function buildTargets(countries: Country[], turns: number): Country[] {
-    // Group the countries by region
-    const groups = new Map<string, Country[]>();
-
-    // Go through every country
-    for (const country of countries) {
-        // Get the group of this country's region, or start a new one
-        const group = groups.get(country.regionId) ?? [];
-
-        // Add the country to the group
-        group.push(country);
-        // Store the group
-        groups.set(country.regionId, group);
+// Pick the countries to find, based on the teacher's settings
+function pickTargets(playable: Country[], settings: CountryGameSettings): Country[] {
+    // Random mode: any country in the regions, as many as the teacher asked for
+    if (settings.randomCountriesFromRegions) {
+        // Shuffle first, then take the first N, so no country appears twice
+        return shuffle(playable).slice(0, settings.totalTurns);
     }
-    // Shuffle each group, so that taking the last item gives a random country
-    const pools = [...groups.values()].map((group) => shuffle(group));
-    // The countries to find, in order
-    const picked: Country[] = [];
-    // Keep picking until we have enough turns or run out of countries
+    // Chosen mode: only the countries the teacher picked (codes outside the regions are dropped here)
+    const chosen = playable.filter((country) => settings.countryCodes.includes(country.code));
 
-    while (picked.length < turns) {
-        // Only regions that still have unused countries can be picked
-        const available = pools.filter((group) => group.length > 0);
-
-        // Stop early if every country has been used
-        if (available.length === 0) {
-            break;
-        }
-        // Pick a random region first, so every region is equally likely whatever its size
-        const group = available[Math.floor(Math.random() * available.length)];
-        // Take a country from that region
-        const country = group?.pop();
-
-        // Add it to the list
-        if (country) {
-            picked.push(country);
-        }
-    }
-    // Hand back the countries to find
-    return picked;
+    // Shuffle the order, so the countries do not come in the same order every time
+    return shuffle(chosen);
 }
 
 // Create the state and rules for one country game (call it inside a component's setup, because it uses the stores)
-export function useCountryGame(options: CountryGameOptions = {}): CountryGame {
-    // Use the given number of turns, or the default
-    const turnsPerGame = options.totalTurns ?? DEFAULT_TOTAL_TURNS;
+export function useCountryGame(): CountryGame {
+
+    const achievementStore = useAchievementStore();
 
     // Current phase of the game
     const phase = ref<GamePhase>('loading');
@@ -149,7 +108,7 @@ export function useCountryGame(options: CountryGameOptions = {}): CountryGame {
     // Colours to show on the map right now
     const highlights = ref<Record<string, Highlight>>({});
 
-    // Number of turns in this game (fewer than turnsPerGame if the region is small)
+    // Number of turns in this game (the picked countries, so it can be fewer than the teacher asked for)
     const totalTurns = computed((): number => targets.value.length);
     // Turn number for display, counting from 1
     const turnNumber = computed((): number => turnIndex.value + 1);
@@ -164,11 +123,11 @@ export function useCountryGame(options: CountryGameOptions = {}): CountryGame {
     const xp = computed((): number => reward.value.xp);
 
     // Reset everything and start a new game
-    function startGame(countries: Country[]): void {
+    function startGame(countries: Country[], settings: CountryGameSettings): void {
         // Remember which countries can be clicked
         playable.value = countries;
-        // Pick random countries to find, never the same one twice
-        targets.value = buildTargets(countries, turnsPerGame);
+        // Pick the countries to find from the teacher's settings
+        targets.value = pickTargets(countries, settings);
         // Go back to the first turn
         turnIndex.value = 0;
         // Clear the score
@@ -183,17 +142,14 @@ export function useCountryGame(options: CountryGameOptions = {}): CountryGame {
 
     // The player clicked a country
     function selectCountry(code: string): void {
-        // Read the country the player is looking for
-        const goal = target.value;
-
         // Ignore clicks unless we are waiting for an answer
-        if (phase.value !== 'playing' || !goal) {
+        if (phase.value !== 'playing' || !target.value) {
             return;
         }
-        // Find the clicked country, but only among the countries of this round's region
-        const country = playable.value.find((c) => c.code === code && c.regionId === goal.regionId);
+        // Find the clicked country among the countries of the selected regions
+        const country = playable.value.find((c) => c.code === code);
 
-        // Ignore countries that are not part of this round
+        // Ignore countries that are not part of this game
         if (!country) {
             return;
         }
@@ -234,16 +190,20 @@ export function useCountryGame(options: CountryGameOptions = {}): CountryGame {
 
         // Store the result for the result modal
         lastAnswerCorrect.value = correct;
-        // Count correct answers for the final score
         if (correct) {
             correctCount.value += 1;
+            // Counts towards "5 in a row"
+            void achievementStore.addProgress('countryFinder');
+        } else {
+            // A wrong answer breaks the streak
+            void achievementStore.resetProgress('countryFinder');
         }
         // Right: only the clicked country turns green.
         // Wrong: the clicked country turns red, and the correct country turns green so the player can see it
         highlights.value = correct
             ? { [chosen.code]: 'correct' }
             : { [chosen.code]: 'wrong', [goal.code]: 'correct' };
-        // Show the result modal (this line was missing, and it also stops the close event from cancelling the choice)
+        // Show the result modal (this also stops the close event from cancelling the choice)
         phase.value = 'result';
     }
 
