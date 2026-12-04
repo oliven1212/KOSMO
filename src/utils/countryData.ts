@@ -1,5 +1,5 @@
 // Import the GeoJSON type for a single country
-import type { Feature } from 'geojson';
+import type { Feature, FeatureCollection } from 'geojson';
 // Import our regions and the Region type
 import { regions, type Region } from '@/data/regions';
 
@@ -51,4 +51,28 @@ export function findRegion(feature: Feature): Region | undefined {
     return regions.find(
         (r) => r.continent === prop(feature, 'CONTINENT') && !r.exclude.includes(countryCode(feature)),
     );
+}
+
+// The loaded names, kept so the large map file is only fetched once
+let countryNamesPromise: Promise<Record<string, string>> | null = null;
+
+// Danish country names keyed by ADM0_A3 code (the code the country game saves), e.g. { DNK: "Danmark" }
+export function getCountryNames(): Promise<Record<string, string>> {
+    countryNamesPromise ??= fetch('/data/maps/countries.geojson')
+        .then(async (response: Response): Promise<Record<string, string>> => {
+            if (!response.ok) {
+                throw new Error(`Failed to load countries: ${response.status}`);
+            }
+
+            const data = (await response.json()) as FeatureCollection;
+            const names: Record<string, string> = {};
+
+            for (const feature of data.features) {
+                names[countryCode(feature)] = countryName(feature);
+            }
+
+            return names;
+        });
+
+    return countryNamesPromise;
 }

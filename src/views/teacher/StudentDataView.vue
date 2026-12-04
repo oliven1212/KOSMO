@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, ref, watch } from 'vue';
+import { computed, onMounted, ref, useTemplateRef, watch } from 'vue';
 import { useRoute } from 'vue-router';
 import TeacherLayout from '@/layouts/TeacherLayout.vue';
 import MenuModal from '@/components/modals/MenuModal.vue';
@@ -9,7 +9,9 @@ import { useClassroomStore } from '@/stores/classrooms';
 import { useGameStore } from '@/stores/games';
 import { useSchoolStore } from '@/stores/schools';
 import { useUserStore } from '@/stores/users';
+import StudentGameResultModal from '@/components/modals/StudentGameResultModal.vue';
 import type { GameResult } from '@/types/databaseTypes';
+import type { GameAnswer } from '@/types/gameTypes';
 
 interface TaskRow {
     id: string; // the round's gameResults document ID
@@ -17,6 +19,7 @@ interface TaskRow {
     playedAt: string; // when the round was played, e.g. "04.12.2026 14:30"
     correct: number;
     wrong: number;
+    answers: GameAnswer[]; // shown in the StudentGameResultModal
 }
 
 const route = useRoute();
@@ -35,6 +38,8 @@ const kosmoName = ref<string>('');
 const classroomName = ref<string>('');
 const schoolName = ref<string>('');
 const tasks = ref<TaskRow[]>([]);
+
+const resultModal = useTemplateRef<InstanceType<typeof StudentGameResultModal>>('resultModal');
 
 // Danish date with the time to the minute, e.g. "04.12.2026 14:30".
 // Built by hand, since Danish toLocaleString writes the time with a dot (14.30)
@@ -64,6 +69,7 @@ function toTaskRows(results: GameResult[]): TaskRow[] {
             playedAt: formatPlayedAt(result.playedAt.toDate()),
             correct,
             wrong: result.answers.length - correct,
+            answers: result.answers,
         };
     });
 }
@@ -161,7 +167,11 @@ watch((): string => {
                                         <input type="checkbox" :aria-label="`${task.game} er låst`" />
                                     </td>
                                     <td class="py--1 px--2 font--center">
-                                        <NextButton :aria-label="`Se svar for ${task.game}`" class="studentData__answers" />
+                                        <NextButton
+                                        :aria-label="`Se svar for ${task.game}`"
+                                        class="studentData__answers"
+                                        @click="resultModal?.open(task.game, task.answers)"
+                                        />
                                     </td>
                                 </tr>
                             </tbody>
@@ -169,6 +179,8 @@ watch((): string => {
                     </div>
                 </section>
             </MenuModal>
+
+            <StudentGameResultModal ref="resultModal" />
         </div>
     </TeacherLayout>
 </template>

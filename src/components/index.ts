@@ -24,6 +24,7 @@ export { default as ThermometerElement } from './games/ThermometerElement.vue';
 // modals
 export { default as LoginModal } from './modals/LoginModal.vue';
 export { default as MenuModal } from './modals/MenuModal.vue';
+export { default as StudentGameResultModal } from './modals/StudentGameResultModal.vue';
 export { default as TaskConfirmationModal } from './modals/TaskConfirmationModal.vue';
 export { default as TaskDescriptionModal } from './modals/TaskDescriptionModal.vue';
 export { default as TaskResultModal } from './modals/TaskResultModal.vue';
