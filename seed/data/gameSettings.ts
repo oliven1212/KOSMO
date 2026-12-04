@@ -10,7 +10,7 @@ export const gameSettingVariants: Record<string, GameSettings['settings'][]> = {
             totalTurns: 5,
             regionIds: ['europe'],
             randomCountriesFromRegions: false,
-            countryCodes: ['DNK', 'SWE', 'NOR', 'DEU', 'POL'],
+            countryCodes: ['DNK', 'SWE', 'NOR', 'DEU', 'FIN'],
         },
         // Random countries from Europe and Africa
         {
