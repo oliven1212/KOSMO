@@ -1,4 +1,6 @@
 import { createRouter, createWebHistory } from 'vue-router';
+import type { RouteLocationRaw } from 'vue-router';
+import { useAuthorizationStore } from '@/stores/authorization';
 
 const router = createRouter({
     history: createWebHistory(import.meta.env.BASE_URL),
@@ -9,39 +11,47 @@ const router = createRouter({
             component: () => import('@/views/LoginView.vue'),
         },
         {
-            path: '/homepage',
-            name: 'homepage',
-            component: () => import('@/views/HomepageView.vue'),
-        },
-        {
-            path: '/graense-minigame',
-            name: 'graense-minigame',
-            component: () => import('@/views/games/border/FindCountryView.vue'),
-        },
-        {
-            path: '/is',
-            name: 'is',
-            component: () => import('@/views/games/icecream/TemperatureView.vue'),
-        },
-        {
-            path: '/wardrobe',
-            name: 'wardrobe',
-            component: () => import('@/views/HomepageView.vue'),
-        },
-        {
-            path: '/achievement',
-            name: 'achievement',
-            component: () => import('@/views/HomepageView.vue')
-
+            // Student pages
+            path: '/',
+            beforeEnter: studentGuard,
+            children: [
+                {
+                    path: 'homepage',
+                    name: 'homepage',
+                    component: () => import('@/views/HomepageView.vue'),
+                },
+                {
+                    path: 'graense-minigame',
+                    name: 'graense-minigame',
+                    component: () => import('@/views/games/border/FindCountryView.vue'),
+                },
+                {
+                    path: 'is',
+                    name: 'is',
+                    component: () => import('@/views/games/icecream/TemperatureView.vue'),
+                },
+                {
+                    path: 'wardrobe',
+                    name: 'wardrobe',
+                    component: () => import('@/views/HomepageView.vue'),
+                },
+                {
+                    path: 'achievement',
+                    name: 'achievement',
+                    component: () => import('@/views/HomepageView.vue'),
+                },
+            ],
         },
         {
             path: '/teacher',
+            name: 'teacher-login',
+            component: () => import('@/views/teacher/LoginView.vue'),
+        },
+        {
+            // Teacher pages
+            path: '/teacher',
+            beforeEnter: teacherGuard,
             children: [
-                {
-                    path: '',
-                    name: 'teacher-login',
-                    component: () => import('@/views/teacher/LoginView.vue'),
-                },
                 {
                     path: 'home',
                     name: 'teacher-home',
@@ -74,12 +84,30 @@ const router = createRouter({
                             path: 'editTemperatureView/:classId',
                             name: 'teacher-games-editTemperatureView',
                             component: () => import('@/views/teacher/games/EditTemperatureView.vue'),
-                        }
-                    ]
+                        },
+                    ],
                 },
             ],
         },
     ],
 });
+
+// Student pages need the student role, otherwise the user is sent to the student login
+async function studentGuard(): Promise<true | RouteLocationRaw> {
+    if (await useAuthorizationStore().hasRole('student')) {
+        return true;
+    }
+
+    return { name: 'Login' };
+}
+
+// Teacher pages need the teacher role, otherwise the user is sent to the teacher login
+async function teacherGuard(): Promise<true | RouteLocationRaw> {
+    if (await useAuthorizationStore().hasRole('teacher')) {
+        return true;
+    }
+
+    return { name: 'teacher-login' };
+}
 
 export default router;
