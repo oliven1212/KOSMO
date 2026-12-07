@@ -23,7 +23,7 @@ void loginStore.signOut();
                     <p class="modal__text">Til jer undervisere.</p>
                     <button
                         v-on:click="loginModal?.open({ name: 'teacher-home' })"
-                        class="button button--danger button--rounded button--danger--drop-shadow px--3 py--2 w--min ms--auto loginButton">
+                        class="button button--danger button--rounded button--drop-shadow-danger px--3 py--2 w--min ms--auto loginButton">
                         Log ind
                     </button>
                 </div>

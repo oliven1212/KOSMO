@@ -54,15 +54,6 @@ body{
   &--danger{
     background-color: c.$dangerButton;
     color: c.$white;
-
-    &--drop-shadow{
-    filter: drop-shadow(0px 4px 0px c.$dangerShadowButton);
-    
-    &:active {
-        transform: translateY(4px);
-        filter: none;
-    }
-    }
   }
 
   &--round{
@@ -93,6 +84,15 @@ body{
     filter: drop-shadow(0px 4px 0px c.$shadowButton);
 
 /* Pressed effect only while the button is being pressed */
+    &:active {
+        transform: translateY(4px);
+        filter: none;
+    }
+  }
+  // Same as drop-shadow, but with a red shadow that matches button--danger
+  &--drop-shadow-danger{
+    filter: drop-shadow(0px 4px 0px c.$dangerShadowButton);
+
     &:active {
         transform: translateY(4px);
         filter: none;

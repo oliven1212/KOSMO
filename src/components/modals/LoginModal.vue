@@ -71,7 +71,7 @@ defineExpose({ open });
                 </button>
                 <button
                     type="submit"
-                    class="button button--danger button--rounded button--danger--drop-shadow px--3 py--1">
+                    class="button button--danger button--rounded button--drop-shadow-danger px--3 py--1">
                     Log ind
                 </button>
             </div>
