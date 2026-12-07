@@ -8,6 +8,9 @@
 @use 'globals/margin';
 @use 'globals/padding';
 
+*{
+  scrollbar-width: thin
+}
 body{
   padding: 0;
   margin: 0;
@@ -51,6 +54,15 @@ body{
   &--danger{
     background-color: c.$dangerButton;
     color: c.$white;
+
+    &--drop-shadow{
+    filter: drop-shadow(0px 4px 0px c.$dangerShadowButton);
+    
+    &:active {
+        transform: translateY(4px);
+        filter: none;
+    }
+    }
   }
 
   &--round{

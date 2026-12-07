@@ -50,7 +50,6 @@ onMounted(async (): Promise<void> => {
 
     &__scroll {
         overflow: auto;
-        scrollbar-width: thin;
     }
 }
 </style>

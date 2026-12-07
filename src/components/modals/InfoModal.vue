@@ -80,7 +80,6 @@ defineProps<{
         display: flex;
         flex-direction: column;
         gap: 24px;
-        scrollbar-width: thin;
     }
 
     &__actions {
