@@ -6,7 +6,7 @@ import { FirebaseError } from 'firebase/app';
 import { signInWithEmailAndPassword, signOut as firebaseSignOut } from 'firebase/auth';
 import { doc, getDoc } from 'firebase/firestore';
 import { auth, db } from '@/config/firebase';
-import type { User } from '@/types/databaseTypes';
+import type { Role, User } from '@/types/databaseTypes';
 
 // Login for both students and teachers. They log in the same way, only where they are sent afterwards differs
 export const useLoginStore = defineStore('login', () => {
@@ -46,8 +46,15 @@ export const useLoginStore = defineStore('login', () => {
         return 'Noget gik galt. Prøv igen.';
     }
 
-    // Logs in with Firebase, loads the user's document into currentUser and sends them to redirectTo
-    async function login(email: string, password: string, redirectTo: RouteLocationRaw): Promise<void> {
+    // Shown when a user logs in on the other role's login page
+    const wrongRoleMessages: Record<Role, string> = {
+        teacher: 'Dette login er kun for lærere.',
+        student: 'Dette login er kun for elever.',
+    };
+
+    // Logs in with Firebase, loads the user's document into currentUser and sends them to redirectTo.
+    // Users without requiredRole get an error message and are logged out of Firebase again
+    async function login(email: string, password: string, redirectTo: RouteLocationRaw, requiredRole: Role): Promise<void> {
         loginError.value = null;
 
         try {
@@ -63,7 +70,17 @@ export const useLoginStore = defineStore('login', () => {
                 return;
             }
 
-            currentUser.value = { id: snapshot.id, ...snapshot.data() as Omit<User, 'id'> };
+            const foundUser: User = { id: snapshot.id, ...snapshot.data() as Omit<User, 'id'> };
+
+            // Wrong login page for this user, so they are not logged in here
+            if (foundUser.role !== requiredRole) {
+                loginError.value = wrongRoleMessages[requiredRole];
+                await firebaseSignOut(auth);
+
+                return;
+            }
+
+            currentUser.value = foundUser;
             localStorage.setItem('currentUser', JSON.stringify(currentUser.value));
         } catch (error) {
             loginError.value = errorMessage(error);

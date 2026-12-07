@@ -2,6 +2,7 @@
 import { ref } from 'vue';
 import type { RouteLocationRaw } from 'vue-router';
 import { useLoginStore } from '@/stores/login';
+import type { Role } from '@/types/databaseTypes';
 
 const loginStore = useLoginStore();
 
@@ -10,10 +11,13 @@ const email = ref<string>('');
 const password = ref<string>('');
 // Where the user is sent after logging in, given by the page that opens the modal
 const redirectTo = ref<RouteLocationRaw>('/');
+// The role that may log in here, given by the page that opens the modal
+const requiredRole = ref<Role>('student');
 
-// Opens the modal with a dark backdrop, and remembers where to send the user after login
-function open(target: RouteLocationRaw): void {
+// Opens the modal with a dark backdrop, and remembers where to send the user after login and which role may log in
+function open(target: RouteLocationRaw, role: Role): void {
     redirectTo.value = target;
+    requiredRole.value = role;
     dialogRef.value?.showModal();
 }
 
@@ -24,7 +28,7 @@ function close(): void {
 
 // Sends the typed email and password to the store to log in
 async function onSubmit(): Promise<void> {
-    await loginStore.login(email.value, password.value, redirectTo.value);
+    await loginStore.login(email.value, password.value, redirectTo.value, requiredRole.value);
 }
 
 // open is the only thing the parent can use, closing is handled in here

@@ -23,7 +23,7 @@ void loginStore.signOut();
                     <h1>Her skal du bruge din KOSMO til at forstå jorden bedre</h1>
                     <p>Kosmoerne har et citat som de går meget op i: “Klodens omgivelser studeres med observationer!” </p>
                     <button 
-                        v-on:click="loginModal?.open({ name: 'homepage' })"
+                        v-on:click="loginModal?.open({ name: 'homepage' }, 'student')"
                         class="button button--rounded px--3 py--2 w--min ms--auto loginButton">
                         <UniLogin/>
                     </button>
