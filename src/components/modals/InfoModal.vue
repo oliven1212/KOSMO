@@ -15,12 +15,15 @@
 -->
 
 <script lang="ts" setup>
+import type { RouteLocationRaw } from 'vue-router';
 import HeaderElement from '@/components/HeaderElement.vue'; // overskriften i toppen
 import CloseButton from '@/components/buttons/CloseButton.vue'; // den eksisterende luk-knap
 
 defineProps<{
     title: string; // overskriften
     tts?: boolean; // om overskriften kan læses op
+    /** Where the close button leads. Without it, the button's own default is used */
+    closeTo?: RouteLocationRaw;
 }>();
 </script>
 
@@ -32,7 +35,7 @@ defineProps<{
         <div class="p--3 modal infoModal__content">
             <!-- Luk-knappen til højre, ovenover indholdet -->
             <div class="infoModal__top">
-                <CloseButton class="infoModal__close" />
+                <CloseButton :to="closeTo" class="infoModal__close" />
             </div>
 
             <!-- Kun dette område scroller, så scrollbaren bliver inde i den runde boks -->

@@ -62,7 +62,12 @@ onBeforeUnmount((): void => {
 <template>
     <TeacherLayout>
         <!-- Eksplicit størrelse (class editCountry), så modalen får en højde og kun indholdet scroller, ikke siden -->
-        <InfoModal title="Rediger Landespil" class="editCountry">
+        <!-- The back button leads to the teacher menu for this class -->
+        <InfoModal
+            title="Rediger Landespil"
+            class="editCountry"
+            :close-to="{ name: 'teacher-menu', params: { classId } }"
+        >
             <p v-if="isLoading">Henter indstillinger...</p>
 
             <template v-else>
