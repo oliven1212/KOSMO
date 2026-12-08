@@ -128,12 +128,13 @@ export const useClassroomStore = defineStore('classrooms', () => {
     }
 
     // Gets the personalData of all students in a classroom, sorted by name.
-    // personalData has no role, so the classroom's teachers are found in users first and left out
+    // personalData has no role, so the classroom's teachers are found in users first and left out.
+    // The query only asks for the classroom's own users, since the security rules do not let a teacher read other classrooms' users
     async function getStudentsInClassroom(classroomId: string): Promise<PersonalData[]> {
-        const teachersSnapshot = await getDocs(query(collection(db, 'users'), where('role', '==', 'teacher')));
-        const teacherIds = teachersSnapshot.docs
+        const usersSnapshot = await getDocs(query(collection(db, 'users'), where('classroomIds', 'array-contains', classroomId)));
+        const teacherIds = usersSnapshot.docs
             .filter((d): boolean => {
-                return (d.data() as Omit<User, 'id'>).classroomIds.includes(classroomId);
+                return (d.data() as Omit<User, 'id'>).role === 'teacher';
             })
             .map((d): string => {
                 return d.id;
