@@ -40,3 +40,5 @@ __screenshots__/
 
 # service account-nøglen giver fuld adgang til databasen, så den må aldrig i git
 serviceAccountKey.json
+# Firebase CLI cache
+.firebase/
