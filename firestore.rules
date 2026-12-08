@@ -1,0 +1,121 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Everything is blocked unless a rule below allows it.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // True when someone is logged in with Firebase Auth
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    // The logged-in person's personalData (document ID = Auth uid)
+    function me() {
+      return get(/databases/$(database)/documents/personalData/$(request.auth.uid)).data;
+    }
+
+    // The logged-in person's users document (document ID = username), which holds the role
+    function myUser() {
+      return get(/databases/$(database)/documents/users/$(me().username)).data;
+    }
+
+    // True when the logged-in person is a teacher
+    function isTeacher() {
+      return signedIn() && myUser().role == 'teacher';
+    }
+
+    // True when the logged-in person is a student
+    function isStudent() {
+      return signedIn() && myUser().role == 'student';
+    }
+
+    // True when the logged-in person belongs to the classroom
+    function inMyClassrooms(classroomId) {
+      return signedIn() && classroomId in me().classroomIds;
+    }
+
+    // True when the logged-in person shares at least one classroom with classroomIds
+    function sharesClassroomWithMe(classroomIds) {
+      return signedIn() && classroomIds.hasAny(me().classroomIds);
+    }
+
+    // A school can be read by people whose e-mail belongs to it
+    match /schools/{schoolId} {
+      allow read: if signedIn()
+        // The domain of the login e-mail originates from the school's emailSuffix
+        && ('@' + request.auth.token.email.split('@')[1]) == resource.data.emailSuffix;
+    }
+
+    // A classroom can be read by the people in it.
+    match /classrooms/{classroomId} {
+      allow read: if inMyClassrooms(classroomId);
+      allow update: if isTeacher()
+        && inMyClassrooms(classroomId)
+        // The field that may be changed
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['isActive']);
+    }
+
+    // Students can only read their own personalData and teachers can if they share a classroom.
+    match /personalData/{uid} {
+      allow read: if signedIn()
+        && (uid == request.auth.uid
+          || (isTeacher() && sharesClassroomWithMe(resource.data.classroomIds)));
+    }
+
+    // A user can be read and updated by themselves and by teachers who share a classroom with them.
+    match /users/{username} {
+      allow read: if signedIn()
+        && (username == me().username
+          || (isTeacher() && sharesClassroomWithMe(resource.data.classroomIds)));
+      allow update: if (signedIn()
+          && username == me().username
+          // The only fields that may be changed
+          && request.resource.data.diff(resource.data).affectedKeys()
+            .hasOnly(['coins', 'xp', 'unlockedAchievementIds', 'achievementProgress', 'kosmo']))
+        || (isTeacher()
+          && resource.data.role == 'student'
+          && sharesClassroomWithMe(resource.data.classroomIds)
+          // The only fields that may be changed
+          && request.resource.data.diff(resource.data).affectedKeys()
+            .hasOnly(['coins', 'kosmo']));
+    }
+
+    match /achievements/{achievementId} {
+      allow read: if signedIn();
+    }
+
+    match /kosmoCustomization/{itemId} {
+      allow read: if signedIn();
+    }
+
+    match /games/{gameId} {
+      allow read: if signedIn();
+    }
+
+    // Game settings can be read by the people in the classroom and saved by its teachers.
+    match /gameSettings/{settingsId} {
+      allow read: if signedIn()
+        // The document does not exist, or it belongs to one of the person's classrooms
+        && (resource == null || inMyClassrooms(resource.data.classroomId));
+      allow create, update: if isTeacher()
+        && inMyClassrooms(request.resource.data.classroomId)
+        // The document ID is `${classroomId}_${gameId}` from the saved fields
+        && settingsId == request.resource.data.classroomId + '_' + request.resource.data.gameId;
+    }
+
+    // A round can be read by the student who played it and by teachers who share a classroom with them.
+    match /gameResults/{resultId} {
+      allow read: if signedIn()
+        && (resource.data.userId == me().username
+          || (isTeacher()
+            // The classrooms of the student who played the round, looked up in users
+            && sharesClassroomWithMe(get(/databases/$(database)/documents/users/$(resource.data.userId)).data.classroomIds)));
+      allow create: if isStudent()
+        && request.resource.data.userId == me().username;
+    }
+  }
+}
