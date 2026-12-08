@@ -7,6 +7,7 @@
     "dev": "vite",
     "build": "run-p type-check \"build-only {@}\" --",
     "preview": "vite preview",
+    "deploy": "npm run build && firebase deploy --only hosting",
     "test:unit": "vitest",
     "prepare": "cypress install",
     "test:e2e": "firebase emulators:exec --only auth,firestore --project demo-kosmo \"npm run e2e:run\"",
