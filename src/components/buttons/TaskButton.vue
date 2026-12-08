@@ -20,15 +20,20 @@ function onSelect(): void {
 
 <template>
     <!-- A <g> and not a <button>, because it sits inside the map's <svg> where HTML elements are not allowed -->
+    <!--
+        Positioned with translate on the <g> instead of x/y on the icon's <svg>.
+        Firefox reports the wrong position for a nested <svg> with x/y, which breaks Cypress clicks
+    -->
     <g
         role="button"
         tabindex="0"
         :aria-label="label"
         class="task-button"
+        :transform="`translate(${x} ${y})`"
         @click="onSelect"
         @keydown.enter="onSelect"
         @keydown.space.prevent="onSelect">
-        <TaskIcon :x="x" :y="y" width="112" height="116" />
+        <TaskIcon width="112" height="116" />
     </g>
 </template>
 
