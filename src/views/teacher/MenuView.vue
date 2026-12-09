@@ -34,7 +34,7 @@ onMounted(async (): Promise<void> => {
                 <h3>Rediger landespil</h3>
                 <p>Her kan du redigere hvilke lande og områder der vises til eleverne i spillet om lande.</p>
             </RouterLink>
-            <RouterLink 
+            <RouterLink class="disabled"
             :to=" { name: 'teacher-games-editTemperatureView', params: { classId: route.params.classId } } " 
             >
                 <h3>Rediger temperaturspil</h3>
@@ -56,5 +56,11 @@ a{
     h3, p{
         margin: 0;
     }
+
+}
+.disabled{
+    opacity: 0.5;
+    cursor: not-allowed;
+    pointer-events: none;
 }
 </style>
