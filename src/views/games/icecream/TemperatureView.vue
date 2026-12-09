@@ -9,6 +9,9 @@ import LoadingLayout from '@/layouts/LoadingLayout.vue';
 import { Glass, Pot, Snowman } from '@/components/icons/games';
 // Same phases as the border game; this game has no data to load, so it starts in playing
 import type { GamePhase } from '@/data/types/gamePhase';
+import { useAchievementStore } from '@/stores/achievements';
+
+const achievementStore = useAchievementStore();
 
 // This game has a single turn (the border game calls its count totalTurns too)
 const TOTAL_TURNS = 1;
@@ -78,6 +81,8 @@ function confirmAnswer(): void {
     // Count correct answers for the final score
     if (correct) {
         correctCount.value += 1;
+        // All three phases were placed correctly
+        void achievementStore.unlock('phaseMaster');
     }
     phase.value = 'result';
 }
@@ -143,7 +148,11 @@ function finish(): void {
             <div class="grid grid--align-items-center grid--gap-3 grid--col-span-2 topRow">
                 <!-- Asks "are you sure?" before going back to the map -->
                 <ExitButton class="topRow__exit" />
-                <HeaderElement>Placer disse tre faser af vand på termometeret ved den temperatur de hører til</HeaderElement>
+                <HeaderElement
+                :title="'Placer disse tre faser af vand på termometeret ved den temperatur de hører til'"
+                :tts="true"
+                >
+                </HeaderElement>
                 <!-- Small button that reopens the task description; button + modal give the frame and colours -->
                 <button type="button" class="button modal topRow__help" aria-label="Vis opgaven" @click="showDescription = true">
                     ?

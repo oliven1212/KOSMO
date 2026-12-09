@@ -1,5 +1,5 @@
-// Import the GeoJSON type for a single country
-import type { Feature } from 'geojson';
+// Import the GeoJSON types for a single country and for the whole file
+import type { Feature, FeatureCollection } from 'geojson';
 // Import our regions and the Region type
 import { regions, type Region } from '@/data/regions';
 
@@ -32,7 +32,7 @@ export function countryName(feature: Feature): string {
         try {
             // Ask the browser for the Danish name of this code
             const danish = danishNames.of(code);
-            
+
             // Use it if the browser really translated it (it hands the code back when it does not know it)
             if (danish && danish !== code) {
                 return danish;
@@ -45,10 +45,66 @@ export function countryName(feature: Feature): string {
     return prop(feature, 'NAME');
 }
 
-// Find the playable region a country belongs to (undefined if it is in none)
+// Whether a country belongs to one specific region
+export function isInRegion(feature: Feature, region: Region): boolean {
+    // Read the country's code once
+    const code = countryCode(feature);
+
+    // Countries on the exclude list never belong to the region
+    if (region.exclude.includes(code)) {
+        return false;
+    }
+    // A region with a fixed list only contains the countries on that list
+    if (region.countryCodes) {
+        return region.countryCodes.includes(code);
+    }
+    // Otherwise the country belongs if it is on the region's continent
+    return region.continent !== undefined && region.continent === prop(feature, 'CONTINENT');
+}
+
+// Find the first playable region a country belongs to (undefined if it is in none)
 export function findRegion(feature: Feature): Region | undefined {
-    // Look for a region with the same continent that does not exclude this country
-    return regions.find(
-        (r) => r.continent === prop(feature, 'CONTINENT') && !r.exclude.includes(countryCode(feature)),
-    );
+    // Look for the first region that contains this country
+    return regions.find((region) => isInRegion(feature, region));
+}
+
+// The request is stored here, so the file is only downloaded once even when several views need it
+let featuresRequest: Promise<FeatureCollection> | null = null;
+
+// Load the country file (the first call downloads it, later calls reuse the same answer)
+export function loadCountryFeatures(): Promise<FeatureCollection> {
+    // Only start a new download if there is no request yet
+    featuresRequest ??= fetch('/data/maps/countries.geojson')
+        // Look at the response when it arrives
+        .then((response) => {
+            // Treat HTTP errors like a 404 (wrong path) as failures too
+            if (!response.ok) {
+                // Throw an error with a helpful message, which jumps to the catch below
+                throw new Error(`Failed to load countries: ${response.status}`);
+            }
+            // Convert the body into a typed GeoJSON object
+            return response.json() as Promise<FeatureCollection>;
+        })
+        // On failure, forget the request so the next call tries again
+        .catch((error: unknown) => {
+            // Clear the stored request
+            featuresRequest = null;
+            // Pass the error on to whoever asked
+            throw error;
+        });
+    // Hand back the (new or stored) request
+    return featuresRequest;
+}
+
+// Danish country names keyed by ADM0_A3 code (the code the country game saves), e.g. { DNK: "Danmark" }.
+// Uses loadCountryFeatures, so the map file is shared with the country game and only downloaded once
+export async function getCountryNames(): Promise<Record<string, string>> {
+    const data = await loadCountryFeatures();
+    const names: Record<string, string> = {};
+
+    for (const feature of data.features) {
+        names[countryCode(feature)] = countryName(feature);
+    }
+
+    return names;
 }

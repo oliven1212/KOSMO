@@ -3,6 +3,8 @@
 import { onUnmounted } from 'vue';
 // Import the icon, the button only places it and doesn't draw anything itself
 import { Speaker } from '@/components/icons';
+// The shared read-aloud helpers, so every place speaks the same way
+import { speak, stopSpeaking } from '@/utils/speech';
 
 // The data the parent must give us
 const props = defineProps<{
@@ -12,24 +14,13 @@ const props = defineProps<{
 
 // Runs when the button is clicked
 function onSpeak(): void {
-    // Stop earlier speech, so many clicks don't queue up
-    speechSynthesis.cancel();
-
-    // Create the "thing to say" from the text prop
-    const utterance = new SpeechSynthesisUtterance(props.text);
-
-    // Use a Danish voice
-    utterance.lang = 'da-DK';
-    // Speak a bit slower than normal (1 is normal speed)
-    utterance.rate = 0.9;
-    // Start speaking
-    speechSynthesis.speak(utterance);
+    speak(props.text);
 }
 
 // Runs when the button is removed from the page
 onUnmounted((): void => {
     // Stop speech so it doesn't keep talking after the button is gone
-    speechSynthesis.cancel();
+    stopSpeaking();
 });
 </script>
 
