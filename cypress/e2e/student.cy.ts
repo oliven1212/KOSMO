@@ -1,6 +1,6 @@
 // Student flow: the wardrobe, achievements, one round of the ice game, and no access to teacher pages.
 // Emma Nielsen (emni74871) is a seeded student in 3.A
-describe('Student', (): void => {
+describe('Student', { scrollBehavior: false }, (): void => {
     beforeEach((): void => {
         cy.login('student', 'emni74871');
     });
